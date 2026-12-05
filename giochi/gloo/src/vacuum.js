@@ -15,6 +15,11 @@
       this.tornado = this.scene.add.graphics();
       this.tornado.setDepth(G.DEPTH.FX);
       this.tornado.setBlendMode(Phaser.BlendModes.ADD);
+      // Metà posteriore del tornado: sta DIETRO ai nemici, così chi viene
+      // risucchiato sembra davvero dentro il vortice (effetto 3D).
+      this.tornadoBack = this.scene.add.graphics();
+      this.tornadoBack.setDepth(G.DEPTH.ENEMY - 1);
+      this.tornadoBack.setBlendMode(Phaser.BlendModes.ADD);
 
       this.mouthGlow = this.scene.add.image(0, 0, 'glow');
       this.mouthGlow.setDepth(G.DEPTH.FX - 1);
@@ -36,6 +41,52 @@
       this.t = 0;
       this.suckSound = false;
       this.crystalTick = 0;
+      // 0 → 1: il tornado si apre in fretta invece di comparire di colpo,
+      // e si richiude sfumando quando si lascia il tasto.
+      this.power = 0;
+      this.lastMouth = { x: 0, y: 0, facing: 1, range: 255 };
+      this.stretched = new Set(); // nemici allungati dal risucchio, da riportare normali
+    }
+
+    // Allunga il nemico verso la bocca e lo fa tremare; restore() lo rimette com'era.
+    stretchEnemy(e, nx, ny, primary) {
+      if (!e.__vacBase) e.__vacBase = { sx: e.scaleX, sy: e.scaleY };
+      this.stretched.add(e);
+      const b = e.__vacBase;
+      const k = primary ? 0.15 : 0.09;
+      const wob = Math.sin(this.t * 38 + (e.x || 0)) * 0.05;
+      const horiz = Math.abs(nx) >= Math.abs(ny);
+      e.setScale(b.sx * (1 + (horiz ? k : -k * 0.5) + wob), b.sy * (1 + (horiz ? -k * 0.5 : k) - wob));
+      e.__vacSeen = this.t;
+    }
+
+    restoreStretched(all) {
+      for (const e of this.stretched) {
+        if (!all && e.__vacSeen === this.t && e.active && !e.dead) continue;
+        if (e.active && !e.dead && !e.swallowing && e.__vacBase) e.setScale(e.__vacBase.sx, e.__vacBase.sy);
+        delete e.__vacBase;
+        this.stretched.delete(e);
+      }
+    }
+
+    // Anello che si stringe verso la bocca: l'aria (e il nemico) viene inghiottita.
+    implode(x, y, color, size) {
+      const s = this.scene;
+      const ring = s.add.image(x, y, 'ring');
+      ring.setDepth(G.DEPTH.FX);
+      ring.setBlendMode(Phaser.BlendModes.ADD);
+      ring.setTint(color);
+      ring.setDisplaySize(size, size);
+      ring.setAlpha(0.2);
+      s.tweens.add({
+        targets: ring,
+        displayWidth: 6,
+        displayHeight: 6,
+        alpha: 0.95,
+        duration: 170,
+        ease: 'Quad.easeIn',
+        onComplete: () => ring.destroy()
+      });
     }
 
     update(dt) {
@@ -45,15 +96,26 @@
       this.active = !!want;
       p.vacuuming = this.active;
       this.t += dt;
+      const wasOff = this.power <= 0;
+      this.power = G.U.approach(this.power, this.active ? 1 : 0, dt * (this.active ? 7 : 6));
 
       if (!this.active) {
-        this.tornado.clear();
-        this.mouthGlow.setAlpha(0);
-        this.funnelGlow.setAlpha(0);
         this.target = null;
+        this.restoreStretched(true);
         if (this.suckSound) {
           G.Audio.vacuumStop();
           this.suckSound = false;
+        }
+        // Il tornado si richiude sfumando (solo grafica, non tira più niente).
+        if (this.power > 0 && canUse) {
+          const m = this.lastMouth;
+          this.drawTornado(p.x + m.facing * 8, p.y - 6, m.facing, m.range);
+        } else {
+          this.power = 0;
+          this.tornado.clear();
+          this.tornadoBack.clear();
+          this.mouthGlow.setAlpha(0);
+          this.funnelGlow.setAlpha(0);
         }
         return;
       }
@@ -68,6 +130,12 @@
       const mouthX = p.x + facing * 8;
       const mouthY = p.y - 6;
       const range = 255 + G.upgradeStats().range;
+      this.lastMouth = { x: mouthX, y: mouthY, facing: facing, range: range };
+      if (wasOff) {
+        // Apertura: sbuffo d'aria e piccolo lampo alla bocca.
+        this.scene.glowFlash(mouthX, mouthY, 0x9ffcff, 0.55, 160);
+        this.scene.dustPuff(mouthX + facing * 10, mouthY, 0x9fe8ff, 3);
+      }
       const halfAngle = 0.62;
 
       // Bersaglio principale: il nemico più vicino nel cono.
@@ -125,12 +193,14 @@
             G.U.approach(e.body.velocity.y, vy, 2600 * dt)
           );
           e.setFlipX(dx > 0 ? false : true);
+          this.stretchEnemy(e, nx, ny, primary);
 
           if (dist < 44 + (e.swallowRadius || 0)) {
             this.swallow(e);
           }
         }
       }
+      this.restoreStretched(false);
 
       // VFX del tornado
       this.drawTornado(mouthX, mouthY, facing, range);
@@ -157,8 +227,11 @@
 
     hide() {
       this.active = false;
+      this.power = 0;
+      this.restoreStretched(true);
       this.player.vacuuming = false;
       if (this.tornado) this.tornado.clear();
+      if (this.tornadoBack) this.tornadoBack.clear();
       if (this.mouthGlow) this.mouthGlow.setAlpha(0);
       if (this.funnelGlow) this.funnelGlow.setAlpha(0);
       this.target = null;
@@ -168,9 +241,17 @@
       }
     }
 
+    /* Tornado in pseudo-3D.
+       Il cono ha un asse (dalla bocca al bersaglio) e sezioni circolari viste un
+       po' di lato: un punto della superficie è dato da (u lungo l'asse, angolo th).
+       sin(th) > 0 = davanti (strato this.tornado, sopra i nemici),
+       sin(th) < 0 = dietro (strato this.tornadoBack, sotto i nemici).
+       Davanti: linee più chiare e spesse; dietro: più scure e sottili. */
     drawTornado(mx, my, facing, range) {
       const g = this.tornado;
+      const gb = this.tornadoBack;
       g.clear();
+      gb.clear();
 
       const target = this.target;
       let tx;
@@ -179,146 +260,222 @@
         tx = target.x;
         ty = target.y;
       } else {
-        const len = 110 + Math.sin(this.t * 5.5) * 10;
-        tx = mx + facing * len;
+        const l0 = 110 + Math.sin(this.t * 5.5) * 10;
+        tx = mx + facing * l0;
         ty = my + Math.sin(this.t * 4 + this.phase) * 16;
       }
 
       const dx = tx - mx;
       const dy = ty - my;
       const dist = Math.hypot(dx, dy) || 1;
-      const len = Math.min(range, Math.max(70, dist));
+      // Apertura/chiusura: lunghezza e trasparenza seguono la potenza.
+      const pw = this.power;
+      const open = 1 - Math.pow(1 - pw, 3);
+      const vis = Math.min(1, pw * 1.4);
+      g.setAlpha(vis);
+      gb.setAlpha(vis);
+      const len = Math.max(12, Math.min(range, Math.max(70, dist)) * open);
       const ax = dx / dist;
       const ay = dy / dist;
       const px = -ay;
       const py = ax;
+      // "Su" sullo schermo rispetto all'asse: la luce arriva dall'alto.
+      const upSide = py > 0 ? -1 : 1;
 
-      // alone alla bocca
+      const rTip = 18 + Math.min(28, len * 0.1);
+      const radius = (u) => 3 + (rTip - 3) * Math.pow(Math.max(0, u), 0.7);
+      const TILT = 0.32; // quanto si vede la profondità (sezioni ellittiche)
+      const t = this.t;
+
+      // punto sulla superficie del cono
+      const P = (u, th, rMul) => {
+        const r = radius(u) * (rMul || 1);
+        const c = Math.cos(th);
+        const s = Math.sin(th);
+        return {
+          x: mx + ax * len * u + px * r * c + ax * r * s * TILT,
+          y: my + ay * len * u + py * r * c + ay * r * s * TILT,
+          z: s
+        };
+      };
+
+      // Disegna una curva spezzandola in tratti davanti/dietro.
+      const strokeCurve = (pts, front, back) => {
+        let run = [pts[0]];
+        let isFront = pts[0].z >= 0;
+        const flush = () => {
+          if (run.length < 2) return;
+          const st = isFront ? front : back;
+          if (!st) return;
+          const gg = isFront ? g : gb;
+          let zs = 0;
+          for (const q of run) zs += Math.abs(q.z);
+          const k = 0.45 + 0.55 * (zs / run.length);
+          for (const layer of st) {
+            gg.lineStyle(layer[0], layer[1], layer[2] * (isFront ? k : 1));
+            gg.beginPath();
+            gg.moveTo(run[0].x, run[0].y);
+            for (let i = 1; i < run.length; i++) gg.lineTo(run[i].x, run[i].y);
+            gg.strokePath();
+          }
+        };
+        for (let i = 1; i < pts.length; i++) {
+          const f = pts[i].z >= 0;
+          if (f !== isFront) {
+            run.push(pts[i]);
+            flush();
+            run = [pts[i]];
+            isFront = f;
+          } else {
+            run.push(pts[i]);
+          }
+        }
+        flush();
+      };
+
+      // alone alla bocca e lungo l'imbuto
       this.mouthGlow.setPosition(mx, my);
-      this.mouthGlow.setAlpha(0.2 + Math.sin(this.t * 16) * 0.06);
-      this.mouthGlow.setScale(0.5 + Math.sin(this.t * 12) * 0.05);
-
-      const rTip = 16 + Math.min(26, len * 0.09);
-      const radius = (u) => 3 + (rTip - 3) * Math.pow(u, 0.72);
-
+      this.mouthGlow.setAlpha((0.24 + Math.sin(t * 16) * 0.07) * pw);
+      this.mouthGlow.setScale(0.5 + Math.sin(t * 12) * 0.05 + (target ? 0.08 : 0));
       this.funnelGlow.setPosition(mx + ax * len * 0.55, my + ay * len * 0.55);
       this.funnelGlow.setRotation(Math.atan2(ay, ax));
       this.funnelGlow.setDisplaySize(len * 0.95, rTip * 2.6);
-      this.funnelGlow.setAlpha(0.13 + Math.sin(this.t * 8) * 0.03);
+      this.funnelGlow.setAlpha((0.13 + Math.sin(t * 8) * 0.03) * pw);
 
-      // volume dell'imbuto (strati sovrapposti)
-      for (let k = 4; k >= 1; k--) {
-        const scale = k / 4;
-        g.fillStyle(0x2fb8e8, 0.08);
-        g.beginPath();
-        g.moveTo(mx + px * 2.5, my + py * 2.5);
-        const Nf = 12;
-        for (let i = 0; i <= Nf; i++) {
-          const u = i / Nf;
-          const r = radius(u) * scale;
-          g.lineTo(mx + ax * len * u + px * r, my + ay * len * u + py * r);
+      // --- interno del cono (dietro): volume scuro a strati ---
+      const NF = 14;
+      for (let k = 3; k >= 1; k--) {
+        const sc = k / 3;
+        gb.fillStyle(0x1a7fb8, 0.1);
+        gb.beginPath();
+        for (let i = 0; i <= NF; i++) {
+          const u = i / NF;
+          const r = radius(u) * sc;
+          const xx = mx + ax * len * u + px * r;
+          const yy = my + ay * len * u + py * r;
+          if (i === 0) gb.moveTo(xx, yy);
+          else gb.lineTo(xx, yy);
         }
-        for (let i = Nf; i >= 0; i--) {
-          const u = i / Nf;
-          const r = radius(u) * scale;
-          g.lineTo(mx + ax * len * u - px * r, my + ay * len * u - py * r);
+        for (let i = NF; i >= 0; i--) {
+          const u = i / NF;
+          const r = radius(u) * sc;
+          gb.lineTo(mx + ax * len * u - px * r, my + ay * len * u - py * r);
         }
-        g.closePath();
-        g.fillPath();
+        gb.closePath();
+        gb.fillPath();
       }
 
-      // anelli che ruotano lungo l'imbuto
-      for (const u of [0.3, 0.55, 0.78, 0.95]) {
-        const r = radius(u);
-        const cx0 = mx + ax * len * u;
-        const cy0 = my + ay * len * u;
-        const squash = 0.24 + Math.sin(this.t * 6 + u * 5) * 0.05;
-        g.lineStyle(2, 0x9ffcff, 0.22 + u * 0.16);
-        g.beginPath();
-        for (let i = 0; i <= 28; i++) {
-          const a = (i / 28) * Math.PI * 2;
-          const xx = cx0 + px * Math.cos(a) * r + ax * Math.sin(a) * r * squash;
-          const yy = cy0 + py * Math.cos(a) * r + ay * Math.sin(a) * r * squash;
-          if (i === 0) g.moveTo(xx, yy);
-          else g.lineTo(xx, yy);
-        }
-        g.closePath();
-        g.strokePath();
+      // --- anelli in prospettiva che scorrono verso la bocca ---
+      const RINGS = 3;
+      for (let k = 0; k < RINGS; k++) {
+        const u = 1 - ((t * 0.9 + k / RINGS) % 1);
+        if (u < 0.12) continue;
+        const fade = Math.min(1, (u - 0.12) * 4) * Math.min(1, (1.02 - u) * 6);
+        const pts = [];
+        for (let i = 0; i <= 32; i++) pts.push(P(u, (i / 32) * Math.PI * 2 + t * 3));
+        strokeCurve(
+          pts,
+          [[3, 0x2fa8e0, 0.3 * fade], [1.5, 0xbffcff, 0.7 * fade]],
+          [[1, 0x1f78b0, 0.28 * fade]]
+        );
       }
 
-      // bande a spirale che ruotano
-      const N = 20;
-      for (let b = 0; b < 5; b++) {
-        const ph = (b * Math.PI * 2) / 5;
+      // --- spirali che avvolgono il cono ---
+      const BANDS = 4;
+      const TURNS = 1.6;
+      const N = 34;
+      for (let b = 0; b < BANDS; b++) {
+        const ph = (b * Math.PI * 2) / BANDS;
         const pts = [];
         for (let i = 0; i <= N; i++) {
           const u = i / N;
-          const rr = radius(u);
-          const wob = Math.sin(this.t * 14 + u * 10 + ph) * rr * (0.18 + 0.82 * u);
-          pts.push({ x: mx + ax * len * u + px * wob, y: my + ay * len * u + py * wob });
+          pts.push(P(u, u * TURNS * Math.PI * 2 - t * 9 + ph, 0.96));
         }
-        const band = (w, color, alpha) => {
-          g.lineStyle(w, color, alpha);
-          g.beginPath();
-          g.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
-          g.strokePath();
-        };
-        band(5, 0x1f8fbf, 0.22);
-        band(2.5, b % 2 ? 0x5bd7ff : 0x8ff6ff, 0.6);
-        band(1, 0xffffff, 0.55);
+        strokeCurve(
+          pts,
+          [[6, 0x1f8fbf, 0.3], [3, b % 2 ? 0x5bd7ff : 0x8ff6ff, 0.8], [1.2, 0xffffff, 0.85]],
+          [[1.5, 0x1a6fa0, 0.3]]
+        );
       }
 
-      // bordi dell'imbuto
+      // --- bordi con luce dall'alto: lato in alto chiaro, lato in basso scuro ---
       for (const side of [1, -1]) {
-        const pts = [];
+        const lit = side === upSide;
+        g.lineStyle(lit ? 2 : 1.5, lit ? 0xd8ffff : 0x2a8fc8, lit ? 0.45 : 0.25);
+        g.beginPath();
         for (let i = 0; i <= 14; i++) {
           const u = i / 14;
-          const rr = radius(u);
-          const wob = Math.sin(this.t * 3.5 + u * 5) * 3 * u;
-          pts.push({
-            x: mx + ax * len * u + px * (side * rr + wob),
-            y: my + ay * len * u + py * (side * rr + wob)
-          });
+          const r = radius(u) * (lit ? 0.97 : 1);
+          const wob = Math.sin(t * 3.5 + u * 5) * 2.5 * u;
+          const xx = mx + ax * len * u + px * (side * r + wob);
+          const yy = my + ay * len * u + py * (side * r + wob);
+          if (i === 0) g.moveTo(xx, yy);
+          else g.lineTo(xx, yy);
         }
-        g.lineStyle(2, 0x9ffcff, 0.22);
-        g.beginPath();
-        g.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
         g.strokePath();
       }
 
-      // detriti che corrono verso la bocca
-      for (let i = 0; i < 8; i++) {
-        const u = 1 - ((this.t * 1.2 + i / 8) % 1);
-        const rr = radius(u);
-        const wob = Math.sin(this.t * 16 + u * 12 + i * 1.7) * rr * (0.2 + 0.8 * u);
-        const x = mx + ax * len * u + px * wob;
-        const y = my + ay * len * u + py * wob;
-        g.fillStyle(i % 2 ? 0xffffff : 0x9ffcff, 0.9);
-        g.fillCircle(x, y, 1.3 + (1 - u) * 1.5);
+      // --- detriti che girano attorno al cono mentre vengono risucchiati ---
+      for (let i = 0; i < 14; i++) {
+        const f = (t * 1.1 + i / 14) % 1;
+        const u = 1 - f;
+        const th = i * 2.4 + t * (7 + (i % 3)) + u * 6;
+        const q = P(u, th, 0.55 + ((i * 7) % 5) * 0.1);
+        const front = q.z >= 0;
+        const size = (1.1 + (1 - u) * 1.4) * (0.75 + 0.45 * (q.z + 1) * 0.5);
+        const gg = front ? g : gb;
+        gg.fillStyle(i % 2 ? 0xffffff : 0x9ffcff, front ? 0.95 : 0.45);
+        gg.fillCircle(q.x, q.y, size);
       }
 
-      // vortice alla bocca
-      const mw = 5.5 + Math.sin(this.t * 10) * 1.2;
-      g.lineStyle(2, 0x9ffcff, 0.9);
-      g.beginPath();
-      g.arc(mx, my, mw, this.t * 9, this.t * 9 + 2.3);
-      g.strokePath();
-      g.lineStyle(1, 0xffffff, 0.85);
-      g.beginPath();
-      g.arc(mx, my, mw * 0.6, -this.t * 11, -this.t * 11 + 2.1);
-      g.strokePath();
-
-      // vortice attorno al bersaglio agganciato
-      if (target) {
-        const spin = this.t * 7;
-        for (let k = 0; k < 2; k++) {
-          const a = spin + k * Math.PI;
-          g.lineStyle(k ? 1 : 2, k ? 0x9ffcff : 0xffffff, 0.55);
+      // --- correnti d'aria che entrano da fuori ---
+      if (pw > 0.5) {
+        for (let i = 0; i < 12; i++) {
+          const f = (t * 1.6 + i / 12) % 1;
+          const u = 1.18 - f * 1.1;
+          if (u < 0.08) continue;
+          const side = i % 2 ? 1 : -1;
+          const spread = radius(Math.min(1, u)) * (1.25 + ((i * 37) % 5) * 0.12) * (1 - f * 0.55);
+          const x = mx + ax * len * u + px * side * spread;
+          const y = my + ay * len * u + py * side * spread;
+          const ddx = mx - x, ddy = my - y;
+          const dd = Math.hypot(ddx, ddy) || 1;
+          const l = 6 + f * 16;
+          g.lineStyle(f > 0.6 ? 2 : 1.5, i % 3 ? 0xbffcff : 0xffffff, Math.sin(f * Math.PI) * 0.7);
           g.beginPath();
-          g.arc(target.x, target.y, 15 + Math.sin(this.t * 6 + k) * 3, a, a + 1.7);
+          g.moveTo(x, y);
+          g.lineTo(x + (ddx / dd) * l, y + (ddy / dd) * l);
           g.strokePath();
+        }
+      }
+
+      // --- vortice alla bocca, in prospettiva ---
+      const mw = 6 + Math.sin(t * 10) * 1.2;
+      const mouthRing = (rr, spin, front, back) => {
+        const pts = [];
+        for (let i = 0; i <= 20; i++) {
+          const th = spin + (i / 20) * Math.PI * 2;
+          const c = Math.cos(th), s = Math.sin(th);
+          pts.push({ x: mx + px * rr * c + ax * rr * s * 0.45, y: my + py * rr * c + ay * rr * s * 0.45, z: s });
+        }
+        strokeCurve(pts, front, back);
+      };
+      mouthRing(mw, t * 9, [[2, 0x9ffcff, 0.9]], [[1, 0x2a8fc8, 0.5]]);
+      mouthRing(mw * 0.6, -t * 11, [[1, 0xffffff, 0.85]], null);
+
+      // --- vortice attorno al bersaglio: due anelli inclinati che lo avvolgono ---
+      if (target) {
+        for (let k = 0; k < 2; k++) {
+          const rr = 17 + Math.sin(t * 6 + k) * 3;
+          const tilt = k ? 0.5 : -0.5;
+          const pts = [];
+          for (let i = 0; i <= 24; i++) {
+            const th = t * (7 + k * 2) + (i / 24) * Math.PI * 2;
+            const c = Math.cos(th), s = Math.sin(th);
+            // anello in un piano inclinato: si vede passare davanti e dietro al nemico
+            pts.push({ x: target.x + c * rr, y: target.y + s * rr * 0.35 + c * rr * tilt * 0.3, z: s });
+          }
+          strokeCurve(pts, [[2, 0xffffff, 0.7], [1, 0x9ffcff, 0.9]], [[1, 0x3fa8d8, 0.5]]);
         }
       }
     }
@@ -355,31 +512,48 @@
         G.bus.emit('hud:swallow', grant);
       }
 
-      // little pull visual
+      // Il nemico viene tirato in bocca girando e allungandosi, poi "gulp".
+      const p = this.player;
+      const mouthX = p.x + p.facing * 8;
+      const mouthY = p.y - 6;
       const ghost = this.scene.add.image(worldX, worldY, enemy.texture.key);
       ghost.setDepth(G.DEPTH.FX);
-      ghost.setAlpha(0.8);
-      ghost.setScale(0.8);
+      ghost.setAlpha(0.9);
+      ghost.setScale(0.9);
+      ghost.setTintFill(0xbffcff);
       this.scene.tweens.add({
         targets: ghost,
-        x: this.player.x,
-        y: this.player.y - 8,
-        scale: 0.05,
-        alpha: 0,
-        angle: 240,
-        duration: 220,
-        ease: 'Quad.easeIn',
-        onComplete: () => ghost.destroy()
+        x: mouthX,
+        y: mouthY,
+        scaleX: 0.04,
+        scaleY: 0.25,
+        alpha: 0.2,
+        angle: 300 * (p.facing > 0 ? -1 : 1),
+        duration: 190,
+        ease: 'Cubic.easeIn',
+        onComplete: () => {
+          ghost.destroy();
+          if (!this.scene || !this.player.active) return;
+          const mx = this.player.x + this.player.facing * 8;
+          const my = this.player.y - 6;
+          this.implode(mx, my, 0x9ffcff, 70);
+          this.scene.glowFlash(mx, my, 0xbffcff, 0.7, 180);
+          this.player.squash = 0.85;
+          this.player.squashVel = 0;
+        }
       });
+      this.implode(worldX, worldY, 0xffffff, 90);
 
       G.Audio.sfx('swallow');
       this.scene.cameras.main.shake(110, 0.0035);
-      this.player.squash = 0.85;
+      this.player.squash = -0.5;
+      this.player.squashVel = 0;
       this.player.inflate = 0.6;
     }
 
     destroy() {
       if (this.tornado) this.tornado.destroy();
+      if (this.tornadoBack) this.tornadoBack.destroy();
       if (this.mouthGlow) this.mouthGlow.destroy();
       if (this.funnelGlow) this.funnelGlow.destroy();
       if (this.suckSound) G.Audio.vacuumStop();

@@ -35,7 +35,8 @@
   /* ==========================================================
      PLAYER — GLOO
      ========================================================== */
-  function drawJelly(ctx, key, puff) {
+  // noLimbs: solo testa e busto, per il pupazzo animato (braccia e gambe a parte).
+  function drawJelly(ctx, key, puff, blink, noLimbs) {
     puff = puff || 0;
     const p = JELLY_PAL[key] || JELLY_PAL.base;
     const cx = 36;
@@ -141,6 +142,7 @@
     }
 
     // gambe e piedini (dietro al busto)
+    if (!noLimbs) {
     drawJellyLimb(ctx, [[32, 57], [30, 64]], p, 4);
     drawJellyLimb(ctx, [[40, 57], [42, 64]], p, 4);
     drawJellyBlob(ctx, 27, 67, 4.5, 3, p, 0.16);
@@ -161,6 +163,7 @@
     drawJellyLimb(ctx, armR, p, 3);
     drawJellyBlob(ctx, armL[2][0], 54, 3.5, 3.5, p, 0.5);
     drawJellyBlob(ctx, armR[2][0], 54, 3.5, 3.5, p, 0.5);
+    }
 
     // busto
     U.outlineEllipse(ctx, 36, torsoY, torsoRX, torsoRY, p.outline, 3, 2);
@@ -205,7 +208,7 @@
       U.px(ctx, bx, by, 2, 2, U.alpha('#ffffff', 0.34));
     }
 
-    drawJellyEyes(ctx, key, p, puff);
+    drawJellyEyes(ctx, key, p, puff, blink);
 
     if (key === 'pyro') drawJellyFlame(ctx);
     if (key === 'spark') drawJellySpark(ctx, cx, 34);
@@ -280,6 +283,20 @@
     }
   }
 
+  // Pezzi del pupazzo: gamba (anca in alto) e braccio (spalla in alto), stesse
+  // misure e colori del disegno intero, per poterli ruotare a parte.
+  function drawJellyLeg(ctx, key) {
+    const p = JELLY_PAL[key] || JELLY_PAL.base;
+    drawJellyLimb(ctx, [[12, 2], [10, 9]], p, 4);
+    drawJellyBlob(ctx, 7, 12, 4.5, 3, p, 0.22);
+  }
+
+  function drawJellyArm(ctx, key) {
+    const p = JELLY_PAL[key] || JELLY_PAL.base;
+    drawJellyLimb(ctx, [[14, 3], [9, 9], [4.5, 14]], p, 3);
+    drawJellyBlob(ctx, 4.5, 15, 3.5, 3.5, p, 0.5);
+  }
+
   function drawJellyLimb(ctx, pts, p, width) {
     for (let i = 0; i < pts.length - 1; i++) {
       U.line(ctx, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], p.outline, width + 2);
@@ -304,11 +321,18 @@
     );
   }
 
-  function drawJellyEyes(ctx, key, p, puff) {
+  function drawJellyEyes(ctx, key, p, puff, blink) {
     const ex1 = 27;
     const ex2 = 41;
     const ey = 17;
     [ex1, ex2].forEach((ex) => {
+      if (blink) {
+        // occhi chiusi: palpebra a mezzaluna
+        U.px(ctx, ex, ey + 6, 7, 2, '#08142c');
+        U.px(ctx, ex - 1, ey + 5, 2, 2, '#08142c');
+        U.px(ctx, ex + 6, ey + 5, 2, 2, '#08142c');
+        return;
+      }
       U.px(ctx, ex - 1, ey - 1, 9, 13, U.alpha(p.outline, 0.3));
       U.px(ctx, ex, ey, 7, 11, '#08142c');
       U.px(ctx, ex + 1, ey + 1, 5, 9, '#0d2348');
@@ -4384,6 +4408,18 @@
     U.tex(scene, 'forge_anvil', 54, 72, drawForgeAnvil);
 
     G.FORM_ORDER.forEach((k) => U.tex(scene, 'jelly_' + k, 72, 72, (ctx) => drawJelly(ctx, k, 0)));
+    // pupazzo animato: corpo senza arti (+ occhi chiusi, + petto gonfio) e arti a parte
+    G.FORM_ORDER.forEach((k) => {
+      U.tex(scene, 'jbody_' + k, 72, 72, (ctx) => drawJelly(ctx, k, 0, false, true));
+      U.tex(scene, 'jbody_' + k + '_blink', 72, 72, (ctx) => drawJelly(ctx, k, 0, true, true));
+      U.tex(scene, 'jleg_' + k, 20, 18, (ctx) => drawJellyLeg(ctx, k));
+      U.tex(scene, 'jarm_' + k, 20, 20, (ctx) => drawJellyArm(ctx, k));
+    });
+    for (let pf = 1; pf <= 3; pf++) {
+      U.tex(scene, 'jbody_base_puff' + pf, 72, 72, (ctx) => drawJelly(ctx, 'base', pf, false, true));
+    }
+    // stessa forma a occhi chiusi, per il battito delle palpebre
+    G.FORM_ORDER.forEach((k) => U.tex(scene, 'jelly_' + k + '_blink', 72, 72, (ctx) => drawJelly(ctx, k, 0, true)));
     // Frame dedicati al petto gonfio (solo Jelly, l'unica forma che aspira).
     [1, 2, 3].forEach((p) =>
       U.tex(scene, 'jelly_base_puff' + p, 72, 72, (ctx) => drawJelly(ctx, 'base', p))
@@ -4463,6 +4499,13 @@
     U.tex(scene, 'bubble', 12, 12, drawBubble);
     U.tex(scene, 'leaf', 10, 8, drawLeaf);
     U.tex(scene, 'dust', 4, 4, (ctx) => U.px(ctx, 0, 0, 4, 4, '#ffffff'));
+    // VFX: punto di luce morbido (nucleo degli scoppi) e soffio di polvere.
+    U.tex(scene, 'fx_soft', 16, 16, (ctx) => U.radial(ctx, 8, 8, 8, '#ffffff', '#ffffff', 1));
+    U.tex(scene, 'fx_puff', 24, 24, (ctx) => U.radial(ctx, 12, 12, 12, '#ffffff', '#ffffff', 0.85));
+    // VFX: scheggia a rombo per scoppi e morti dei nemici.
+    U.tex(scene, 'fx_shard', 8, 14, (ctx) => {
+      U.poly(ctx, [[4, 0], [8, 7], [4, 14], [0, 7]], '#ffffff');
+    });
     U.tex(scene, 'fireball', 22, 22, drawFireball);
     U.tex(scene, 'blade_proj', 34, 34, drawBladeProj);
     U.tex(scene, 'voidbolt', 26, 26, drawVoidbolt);

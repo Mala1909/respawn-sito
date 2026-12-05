@@ -438,35 +438,146 @@
       }
     }
 
-    /* ---------------- FX ---------------- */
+    /* ---------------- FX ----------------
+       Tutti gli effetti del gioco passano da qui (scoppi, scintille, polvere,
+       anelli), quindi ogni miglioramento vale per tutti i mondi e i boss.
+       - Budget: se ci sono già tante particelle vive, gli scoppi nuovi ne
+         usano meno (telefoni).
+       - Gli scoppi "grandi" (>= FX_BIG particelle) aggiungono un bagliore al
+         centro e un nucleo di luce bianca; quelli piccoli (scie da 1-2
+         particelle chiamate ogni frame) restano leggeri. */
+    fxBudget(n) {
+      const live = this._fxLive || 0;
+      if (live > 320) return Math.max(1, Math.round(n * 0.35));
+      if (live > 200) return Math.max(1, Math.round(n * 0.65));
+      return n;
+    }
+
+    fxTrack(n, ms) {
+      this._fxLive = (this._fxLive || 0) + n;
+      this.time.delayedCall(ms, () => {
+        this._fxLive = Math.max(0, (this._fxLive || 0) - n);
+      });
+    }
+
+    // Colore più scuro della stessa tinta: le particelle sfumano bianco → colore → scuro.
+    fxDarken(color, k) {
+      const r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;
+      return (Math.round(r * k) << 16) | (Math.round(g * k) << 8) | Math.round(b * k);
+    }
+
+    // Bagliore morbido che si accende e si spegne al centro di uno scoppio.
+    glowFlash(x, y, color, size, duration) {
+      const g = this.add.image(x, y, 'glow');
+      g.setDepth(G.DEPTH.FX);
+      g.setBlendMode(Phaser.BlendModes.ADD);
+      g.setTint(color === undefined ? 0xffffff : color);
+      g.setScale((size || 1) * 0.25);
+      g.setAlpha(0.75);
+      this.tweens.add({
+        targets: g,
+        scale: (size || 1) * 0.85,
+        alpha: 0,
+        duration: duration || 200,
+        ease: 'Quad.easeOut',
+        onComplete: () => g.destroy()
+      });
+    }
+
     spawnBurst(x, y, texture, count, opts) {
-      opts = opts || {};
+      opts = Object.assign({}, opts || {});
+      count = this.fxBudget(count || 8);
+      const big = count >= G.FX_BIG;
+      const tint = opts.tint;
+      const add = (opts.blendMode || 'ADD') === 'ADD';
+      // Le particelle luminose partono bianche e sfumano nel loro colore.
+      if (add && tint !== undefined && opts.color === undefined) {
+        opts.color = [0xffffff, tint, this.fxDarken(tint, 0.55)];
+        opts.colorEase = 'Quad.easeOut';
+        delete opts.tint;
+      }
+      const lifespan = Math.round((opts.lifespan || 420) * 1.3);
+      // Restano grandi più a lungo e si spengono verso la fine.
+      const sc = opts.scale || { start: 0.8, end: 0 };
       const cfg = Object.assign(
         {
           speed: { min: 30, max: 130 },
-          lifespan: 420,
-          scale: { start: 0.8, end: 0 },
-          alpha: { start: 1, end: 0 },
+          alpha: { start: 1, end: 0, ease: 'Quad.easeIn' },
+          rotate: { min: 0, max: 360 },
           blendMode: 'ADD',
           emitting: false
         },
-        opts
+        opts,
+        {
+          lifespan: { min: Math.round(lifespan * 0.6), max: lifespan },
+          scale: typeof sc === 'object' && sc.start !== undefined
+            ? { start: sc.start * 1.15, end: sc.end || 0, ease: 'Cubic.easeIn' }
+            : sc
+        }
       );
       const em = this.add.particles(x, y, texture, cfg);
       em.setDepth(G.DEPTH.FX);
-      em.explode(count || 8);
-      this.time.delayedCall((cfg.lifespan || 420) + 80, () => {
+      em.explode(count);
+      this.fxTrack(count, lifespan);
+      this.time.delayedCall(lifespan + 80, () => {
+        if (em) em.destroy();
+      });
+      if (big && add && !opts.noCore) {
+        const c = tint !== undefined ? tint : 0xffffff;
+        this.glowFlash(x, y, c, 0.5 + count * 0.025, 200);
+        // Nucleo: pochi punti bianchi veloci e brevissimi.
+        const n = Math.max(2, Math.round(count * 0.35));
+        const core = this.add.particles(x, y, 'fx_soft', {
+          speed: { min: 60, max: 220 },
+          lifespan: { min: 120, max: 240 },
+          scale: { start: 0.55, end: 0 },
+          alpha: { start: 1, end: 0 },
+          blendMode: 'ADD',
+          emitting: false
+        });
+        core.setDepth(G.DEPTH.FX + 1);
+        core.explode(n);
+        this.fxTrack(n, 260);
+        this.time.delayedCall(320, () => {
+          if (core) core.destroy();
+        });
+      }
+    }
+
+    // Schegge colorate che volano e ricadono (scoppi, morti dei nemici).
+    shardBurst(x, y, color, count, power) {
+      count = this.fxBudget(count || 6);
+      const p = power || 1;
+      const em = this.add.particles(x, y, 'fx_shard', {
+        speed: { min: 90 * p, max: 260 * p },
+        angle: { min: 0, max: 360 },
+        lifespan: { min: 320, max: 560 },
+        scaleX: { start: 0.9, end: 0.2 },
+        scaleY: { start: 1.1, end: 0.3 },
+        rotate: { start: 0, end: 540 },
+        gravityY: 520,
+        alpha: { start: 1, end: 0, ease: 'Quad.easeIn' },
+        color: [0xffffff, color, this.fxDarken(color, 0.5)],
+        colorEase: 'Quad.easeOut',
+        blendMode: 'ADD',
+        emitting: false
+      });
+      em.setDepth(G.DEPTH.FX);
+      em.explode(count);
+      this.fxTrack(count, 560);
+      this.time.delayedCall(640, () => {
         if (em) em.destroy();
       });
     }
 
     burstAt(x, y, texture, count, tint) {
       this.spawnBurst(x, y, texture, count, {
-        speed: { min: 40, max: 150 },
-        scale: { start: 0.7, end: 0 },
+        speed: { min: 50, max: 180 },
+        scale: { start: 0.75, end: 0 },
         tint: tint,
         lifespan: 380
       });
+      if ((count || 0) >= G.FX_BIG && tint !== undefined) this.shardBurst(x, y, tint, Math.round(count * 0.5), 0.8);
     }
 
     // Alias storico usato dal dash; evita errori se qualche forma lo richiama.
@@ -476,40 +587,72 @@
 
     sparkleBurst(x, y, color, count) {
       this.spawnBurst(x, y, 'spark', count || 8, {
-        speed: { min: 25, max: 150 },
+        speed: { min: 30, max: 170 },
         scale: { start: 0.9, end: 0 },
         tint: color,
-        lifespan: 480
+        lifespan: 480,
+        gravityY: 60
       });
     }
 
+    // Soffi di polvere morbidi che si allargano e salgono, invece di quadratini.
     dustPuff(x, y, color, count) {
-      this.spawnBurst(x, y, 'dust', count || 3, {
-        speed: { min: 10, max: 45 },
-        scale: { start: 1.2, end: 0 },
+      count = this.fxBudget(count || 3);
+      const lifespan = 520;
+      const em = this.add.particles(x, y, 'fx_puff', {
+        speed: { min: 14, max: 60 },
+        angle: { min: 180, max: 360 },
+        lifespan: { min: 340, max: lifespan },
+        scale: { start: 0.35, end: 1.1, ease: 'Quad.easeOut' },
+        alpha: { start: 0.55, end: 0, ease: 'Quad.easeIn' },
         tint: color || 0x8a7a68,
-        lifespan: 360,
+        gravityY: -30,
         blendMode: 'NORMAL',
-        gravityY: -20
+        emitting: false
+      });
+      em.setDepth(G.DEPTH.FX);
+      em.explode(count);
+      this.fxTrack(count, lifespan);
+      this.time.delayedCall(lifespan + 80, () => {
+        if (em) em.destroy();
       });
     }
 
+    // Onda d'urto: anello principale che si assottiglia, anello interno più
+    // veloce e bagliore al centro.
     ringFX(x, y, radius, color, duration) {
+      const d = duration || 380;
       const ring = this.add.image(x, y, 'ring');
       ring.setDepth(G.DEPTH.FX);
       ring.setTint(color);
       ring.setBlendMode(Phaser.BlendModes.ADD);
-      ring.setDisplaySize(radius * 0.5, radius * 0.5);
-      ring.setAlpha(0.9);
+      ring.setDisplaySize(radius * 0.4, radius * 0.4);
+      ring.setAlpha(1);
       this.tweens.add({
         targets: ring,
-        displayWidth: radius * 2.3,
-        displayHeight: radius * 2.3,
+        displayWidth: radius * 2.4,
+        displayHeight: radius * 2.4,
         alpha: 0,
-        duration: duration || 380,
-        ease: 'Quad.easeOut',
+        duration: d,
+        ease: 'Cubic.easeOut',
         onComplete: () => ring.destroy()
       });
+      const inner = this.add.image(x, y, 'ring');
+      inner.setDepth(G.DEPTH.FX);
+      inner.setTint(0xffffff);
+      inner.setBlendMode(Phaser.BlendModes.ADD);
+      inner.setDisplaySize(radius * 0.2, radius * 0.2);
+      inner.setAlpha(0.7);
+      this.tweens.add({
+        targets: inner,
+        displayWidth: radius * 1.5,
+        displayHeight: radius * 1.5,
+        alpha: 0,
+        duration: Math.round(d * 0.6),
+        ease: 'Quad.easeOut',
+        onComplete: () => inner.destroy()
+      });
+      this.glowFlash(x, y, color, Math.min(2.2, radius / 60), Math.round(d * 0.55));
     }
 
     sparkBurst(x, y, radius, damage) {

@@ -190,6 +190,10 @@
   }
 
   function startGame() {
+    // Può essere chiamata due volte (font caricati + avvio di riserva dopo 1,4 s):
+    // senza questo controllo partivano due giochi sovrapposti.
+    if (G.game || G.__starting) return;
+    G.__starting = true;
     bindUI();
 
     if (new URLSearchParams(location.search).get('touch') === '1') {

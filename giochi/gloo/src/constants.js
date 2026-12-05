@@ -39,6 +39,10 @@
     VIGNETTE: 60
   };
 
+  // VFX: da quante particelle uno scoppio è "grande" (bagliore + nucleo + schegge).
+  // Sotto questa soglia restano leggeri: sono le scie chiamate ogni frame.
+  G.FX_BIG = 5;
+
   /* ---------- Mutation forms ---------- */
   G.FORMS = {
     base: {

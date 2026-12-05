@@ -192,9 +192,103 @@
         this.setVelocityX(this.dir * this.speed);
       }
       this.setFlipX(this.dir < 0);
+
+      // Stato del livello di animazione (vedi animate()).
+      this.baseSX = this.scaleX;
+      this.baseSY = this.scaleY;
+      this.aSquash = 0; // >0 schiacciato, <0 allungato; torna a 0 con una molla
+      this.aSquashVel = 0;
+      this.animTilt = 0;
+      this.stepT = Math.random() * 10;
+      this.prevFlip = this.flipX;
+      this.prevTimers = {};
+      this.heavy = def.pull < 0.35; // golem, sentinella, golem di scorie: passi pesanti
     }
 
     update(dt, time) {
+      if (!this.active || this.dead) return;
+      if (this.hidden) {
+        this.updateAmbush(dt, time);
+        return;
+      }
+      // L'inclinazione di animazione si toglie prima dell'IA (che può impostare
+      // la sua rotazione) e si riaggiunge dopo.
+      this.rotation -= this.animTilt || 0;
+      this.updateAI(dt, time);
+      if (this.active && !this.dead && !this.hidden) this.animate(dt, time);
+    }
+
+    /* Animazione procedurale comune a tutti i nemici: respiro, passi per chi
+       cammina (più lenti e pesanti per i giganti), inclinazione in volo,
+       rimbalzo a molla quando si gira, viene colpito o attacca. */
+    animate(dt, time) {
+      const step = Math.min(dt, 1 / 30);
+      this.aSquashVel += (-220 * this.aSquash - 12 * this.aSquashVel) * step;
+      this.aSquash = Math.max(-1, Math.min(1, this.aSquash + this.aSquashVel * step));
+
+      // si è girato: piccola schiacciata
+      if (this.flipX !== this.prevFlip) {
+        this.prevFlip = this.flipX;
+        this.aSquash = Math.max(this.aSquash, 0.3);
+      }
+      // ha appena attaccato (un timer di attacco è ripartito): si allunga di scatto
+      for (const k of ['shootTimer', 'lobTimer', 'slamTimer', 'zapTimer', 'blinkTimer']) {
+        const v = this[k];
+        if (typeof v !== 'number') continue;
+        const prev = this.prevTimers[k];
+        if (prev !== undefined && v > prev + 0.5) {
+          this.aSquash = k === 'slamTimer' ? 0.8 : -0.6;
+          this.aSquashVel = 0;
+        }
+        this.prevTimers[k] = v;
+      }
+
+      const vx = this.body ? this.body.velocity.x : 0;
+      const vy = this.body ? this.body.velocity.y : 0;
+      let sx = 1;
+      let sy = 1;
+      let tilt = 0;
+      const breathe = Math.sin(time * 0.005 + this.phase);
+
+      if (this.isFlyer) {
+        // respiro/battito ampio, inclinato nel verso del moto
+        sy += breathe * 0.05;
+        sx -= breathe * 0.035;
+        const maxV = Math.max(30, this.speed * 2.4);
+        tilt = U.clamp(vx / maxV, -1, 1) * 0.16;
+        sy += U.clamp(Math.abs(vy) / 400, 0, 1) * 0.04;
+      } else {
+        sy += breathe * 0.015;
+        const onGround = this.body && (this.body.blocked.down || this.body.touching.down);
+        const moving = onGround && Math.abs(vx) > 8;
+        if (moving) {
+          const prevPhase = Math.floor(this.stepT / Math.PI);
+          this.stepT += dt * (this.heavy ? 6 : 10) * U.clamp(Math.abs(vx) / Math.max(20, this.speed), 0.5, 1.6);
+          const s = Math.abs(Math.sin(this.stepT));
+          const amp = this.heavy ? 0.04 : 0.06;
+          sy += s * amp;
+          sx -= s * amp * 0.6;
+          tilt = Math.sin(this.stepT) * (this.heavy ? 0.035 : 0.07);
+          // a ogni passo dei giganti: sbuffo di polvere sotto i piedi
+          if (this.heavy && Math.floor(this.stepT / Math.PI) !== prevPhase) {
+            this.aSquash = Math.max(this.aSquash, 0.25);
+            this.scene.dustPuff(this.x - this.dir * 10, this.body.bottom - 2, 0x6b5a4a, 2);
+          }
+        }
+      }
+
+      // Durante il risucchio la scala la decide il tornado: qui solo l'inclinazione.
+      if (this.pullTimer <= 0) {
+        this.setScale(
+          this.baseSX * (sx + this.aSquash * 0.13),
+          this.baseSY * (sy - this.aSquash * 0.13)
+        );
+      }
+      this.animTilt = U.approach(this.animTilt, this.pullTimer > 0 ? 0 : tilt, dt * 1.5);
+      this.rotation += this.animTilt;
+    }
+
+    updateAI(dt, time) {
       if (!this.active || this.dead) return;
 
       if (this.hidden) {
@@ -613,6 +707,9 @@
       this.setVelocityX(this.body.velocity.x + dir * 160);
       if (this.isFlyer) this.setVelocityY(this.body.velocity.y - 60);
       this.stunTimer = 0.14;
+      // rimbalzo da colpo: si schiaccia e oscilla
+      this.aSquash = 0.75;
+      this.aSquashVel = 0;
       G.Audio.sfx('enemyHit');
       this.scene.sparkleBurst(this.x, this.y, this.def.color, 5);
       if (this.hp <= 0) this.die(false);
@@ -639,26 +736,54 @@
       this.clearAmbushMarker();
       if (this.body) this.body.enable = false;
       if (!silent) {
-        this.scene.spawnBurst(this.x, this.y, 'spark', 14, {
-          speed: { min: 40, max: 180 },
-          scale: { start: 1, end: 0 },
-          tint: this.def.color,
-          lifespan: 500,
-          blendMode: 'ADD',
-          gravityY: 160
-        });
-        this.scene.dustPuff(this.x, this.y, this.def.color, 4);
         G.Audio.sfx('enemyDie');
+        // Colpo: il nemico diventa bianco e si gonfia per un attimo, poi esplode.
+        const sx = this.scaleX, sy = this.scaleY;
+        const color = this.def.color;
+        this.setTintFill(0xffffff);
+        this.scene.glowFlash(this.x, this.y, 0xffffff, 0.9, 140);
+        this.scene.tweens.add({
+          targets: this,
+          scaleX: sx * 1.3,
+          scaleY: sy * 0.8,
+          duration: 60,
+          ease: 'Quad.easeOut',
+          onComplete: () => {
+            if (!this.scene) return;
+            const sc = this.scene;
+            sc.spawnBurst(this.x, this.y, 'spark', 14, {
+              speed: { min: 50, max: 200 },
+              scale: { start: 1, end: 0 },
+              tint: color,
+              lifespan: 500,
+              blendMode: 'ADD',
+              gravityY: 160
+            });
+            sc.shardBurst(this.x, this.y, color, 8, 1);
+            sc.ringFX(this.x, this.y, 46, color, 320);
+            sc.dustPuff(this.x, this.y, color, 4);
+            sc.cameras.main.shake(90, 0.004);
+            sc.tweens.add({
+              targets: this,
+              scaleX: 0.2,
+              scaleY: 0.2,
+              alpha: 0,
+              angle: 120,
+              duration: 160,
+              onComplete: () => this.destroy()
+            });
+          }
+        });
+      } else {
+        this.scene.tweens.add({
+          targets: this,
+          scaleX: 0.2,
+          scaleY: 0.2,
+          alpha: 0,
+          duration: 180,
+          onComplete: () => this.destroy()
+        });
       }
-      this.scene.tweens.add({
-        targets: this,
-        scaleX: 0.2,
-        scaleY: 0.2,
-        alpha: 0,
-        angle: silent ? 0 : 120,
-        duration: 180,
-        onComplete: () => this.destroy()
-      });
       if (this.scene.onEnemyDead) this.scene.onEnemyDead(this);
     }
 
