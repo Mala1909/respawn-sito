@@ -160,6 +160,116 @@ def esporta(percorso, oggetti, animazioni=False):
                               export_morph=False, export_skins=True, export_def_bones=False)
 
 
+# ---------------- forme più ricche ----------------
+
+def tornio(nome, profilo, mat, seg=32, rmod=None, zmod=None, liscio=True, chiudi=True):
+    """Solido di rotazione attorno a Z. profilo: [(raggio, z)] dal basso in alto."""
+    bm = bmesh.new()
+    anelli = []
+    for (r, z) in profilo:
+        if r < 1e-4:
+            anelli.append([bm.verts.new((0, 0, z))])
+            continue
+        an = []
+        for i in range(seg):
+            a = i / seg * math.tau
+            rr = r * (rmod(a, z) if rmod else 1)
+            zz = z + (zmod(a, z) if zmod else 0)
+            an.append(bm.verts.new((math.cos(a) * rr, math.sin(a) * rr, zz)))
+        anelli.append(an)
+    for k in range(len(anelli) - 1):
+        a, b = anelli[k], anelli[k + 1]
+        for i in range(seg):
+            j = (i + 1) % seg
+            if len(a) == 1:
+                bm.faces.new((a[0], b[j], b[i]))
+            elif len(b) == 1:
+                bm.faces.new((a[i], a[j], b[0]))
+            else:
+                bm.faces.new((a[i], a[j], b[j], b[i]))
+    if chiudi:
+        if len(anelli[0]) > 1:
+            bm.faces.new(list(reversed(anelli[0])))
+        if len(anelli[-1]) > 1:
+            bm.faces.new(anelli[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    o = _oggetto(nome, bm)
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth = liscio
+    return o
+
+
+def curva(nome, punti, mat, raggio=.03, res=6, lati=4, tappi=True):
+    """Tubo lungo una curva. punti: [(x, y, z, scala_del_raggio)]."""
+    cu = bpy.data.curves.new(nome, 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = raggio
+    cu.bevel_resolution = lati
+    cu.resolution_u = res
+    cu.use_fill_caps = tappi
+    sp = cu.splines.new('BEZIER')
+    sp.bezier_points.add(len(punti) - 1)
+    for bp, (x, y, z, s) in zip(sp.bezier_points, punti):
+        bp.co = (x, y, z)
+        bp.handle_left_type = bp.handle_right_type = 'AUTO'
+        bp.radius = s
+    oc = bpy.data.objects.new(nome + "_c", cu)
+    bpy.context.scene.collection.objects.link(oc)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(oc.evaluated_get(dg))
+    bpy.data.objects.remove(oc, do_unlink=True)
+    o = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(o)
+    me.materials.append(mat)
+    for p in me.polygons:
+        p.use_smooth = True
+    return o
+
+
+def sagoma(nome, punti, spessore, mat, liscio=False):
+    """Profilo 2D (u, v) nel piano XZ, estruso lungo Y di 'spessore' (centrato)."""
+    bm = bmesh.new()
+    vv = [bm.verts.new((u, -spessore / 2, v)) for u, v in punti]
+    f = bm.faces.new(vv)
+    r = bmesh.ops.extrude_face_region(bm, geom=[f])
+    nuovi = [e for e in r['geom'] if isinstance(e, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, verts=nuovi, vec=(0, spessore, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    o = _oggetto(nome, bm)
+    o.data.materials.append(mat)
+    for p in o.data.polygons:
+        p.use_smooth = liscio
+    return o
+
+
+def spigoli(o, gradi=40):
+    """Ombreggiatura liscia con spigoli netti oltre un angolo (da chiamare dopo applica)."""
+    for p in o.data.polygons:
+        p.use_smooth = True
+    o.data.set_sharp_from_angle(angle=math.radians(gradi))
+    return o
+
+
+def pesi_z(o, ossa_z):
+    """Pesi sfumati lungo Z: ossa_z = [(osso, z)] dall'alto in basso. Va chiamata DOPO applica."""
+    gruppi = {n: o.vertex_groups.get(n) or o.vertex_groups.new(name=n) for n, _ in ossa_z}
+    for v in o.data.vertices:
+        z = v.co.z
+        if z >= ossa_z[0][1]:
+            gruppi[ossa_z[0][0]].add([v.index], 1, 'REPLACE'); continue
+        if z <= ossa_z[-1][1]:
+            gruppi[ossa_z[-1][0]].add([v.index], 1, 'REPLACE'); continue
+        for (n1, z1), (n2, z2) in zip(ossa_z, ossa_z[1:]):
+            if z2 <= z <= z1:
+                t = (z1 - z) / (z1 - z2)
+                t = t * t * (3 - 2 * t)
+                gruppi[n1].add([v.index], 1 - t, 'REPLACE')
+                gruppi[n2].add([v.index], t, 'REPLACE')
+                break
+    return o
+
+
 # ---------------- personaggi ----------------
 
 def armatura(nome, ossa):

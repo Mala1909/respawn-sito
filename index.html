@@ -244,7 +244,7 @@ footer small a{text-decoration:underline}
 
   <div class="hud tasti">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o frecce · muoviti</div>
-    <div><kbd>Shift</kbd> corri · <kbd>Spazio</kbd> salta · <kbd>E</kbd> entra</div>
+    <div><kbd>Shift</kbd> corri · <kbd>Spazio</kbd> salta · <kbd>E</kbd> entra · usa il Nexus</div>
     <div><kbd>C</kbd> cambia personaggio · trascina col mouse per girare la visuale</div>
   </div>
 
@@ -321,6 +321,9 @@ footer small a{text-decoration:underline}
    clip: video di partita mostrato nel portale (cartella anteprime/), oppure null
    anteprima: link alla versione giocabile (attraversando il portale si va lì), oppure null
    ===================================================================== */
+/* Solo i primi MAX_PORTALI giochi hanno un portale nella sala; tutti gli altri si trovano
+   nel Nexus al centro della piazza, che porta all'elenco completo qui sotto. */
+const MAX_PORTALI = 6;
 const FASI = ["Idea","Prototipo","Sviluppo","Beta","Uscita"];
 const MONDI = [
   { id:"spiriti", nome:"Spiriti Elementali", colore:"#2ee6a8", fase:1, clip:"anteprime/spiriti.mp4",
@@ -399,7 +402,7 @@ const DIARIO = [
         <div class="binario">${FASI.map((_,k)=>`<span class="${k<=m.fase?"ok":""}"></span>`).join("")}</div>
         <div class="binario-et mono">${FASI.map(f=>`<span>${f}</span>`).join("")}</div>
         <div class="etichette">${[...m.piattaforme, ...m.etichette].map(t=>`<span>${t}</span>`).join("")}</div>
-        <span class="apri">Vai al portale <span>→</span></span>
+        <span class="apri">${i < MAX_PORTALI ? "Vai al portale" : "Vai al Nexus"} <span>→</span></span>
       </div>`;
     s.addEventListener("click", () => SALA.vaiAlPortale(i));
     griglia.appendChild(s);
@@ -498,8 +501,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 const PERSONAGGI = [
   { id:"robot",     nome:"Robot",     icona:"◆", file:"modelli/robot.glb",     alt:1.85 },
   { id:"cavaliere", nome:"Cavaliere", icona:"⚔", file:"modelli/cavaliere.glb", alt:1.7 },
-  { id:"custode",   nome:"Custode",   icona:"✦", file:"modelli/custode.glb",   alt:1.7 },
-  { id:"volpe",     nome:"Volpe",     icona:"❦", file:"modelli/volpe.glb",     alt:1.25 }
+  { id:"custode",   nome:"Custode",   icona:"✦", file:"modelli/custode.glb",   alt:1.7 }
 ];
 
 const mondo = document.getElementById("mondo");
@@ -641,15 +643,16 @@ pianeta({ r:2.6, pos:[-140, 36, 30], c1:"#e06bd2", c2:"#4a1f63", c3:"#ffd1f6", a
 /* ---------- disposizione ---------- */
 const SPAWN = new THREE.Vector3(0, 0, 8);
 const PIAZZA = new THREE.Vector3(0, 0, -2), RAGGIO = 12, CONFINE = 15.5;
-const N = MONDI.length;
+const CON_PORTALE = MONDI.slice(0, MAX_PORTALI);
+const N = CON_PORTALE.length;
 const ARCO = Math.min(150, 37.5 * (N - 1));
-const angoli = MONDI.map((_,i) => THREE.MathUtils.degToRad(N > 1 ? -ARCO/2 + i*(ARCO/(N-1)) : 0));
+const angoli = CON_PORTALE.map((_,i) => THREE.MathUtils.degToRad(N > 1 ? -ARCO/2 + i*(ARCO/(N-1)) : 0));
 const posPortali = angoli.map(a => new THREE.Vector3(PIAZZA.x + Math.sin(a)*RAGGIO, 0, PIAZZA.z - Math.cos(a)*RAGGIO));
 const polare = (gradi, r) => { const a = THREE.MathUtils.degToRad(gradi); return [PIAZZA.x + Math.sin(a)*r, PIAZZA.z - Math.cos(a)*r]; };
 
 /* ---------- terreno ---------- */
 const terrenoMat = new THREE.ShaderMaterial({
-  uniforms:{ uT:{ value:0 }, uP:{ value:posPortali }, uC:{ value:MONDI.map(m => C(m.colore)) }, uS:{ value:SPAWN }, uQ:{ value:PIAZZA } },
+  uniforms:{ uT:{ value:0 }, uP:{ value:posPortali }, uC:{ value:CON_PORTALE.map(m => C(m.colore)) }, uS:{ value:SPAWN }, uQ:{ value:PIAZZA } },
   vertexShader:`varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
   fragmentShader:`
     uniform float uT; uniform vec3 uP[${N}]; uniform vec3 uC[${N}]; uniform vec3 uS; uniform vec3 uQ; varying vec3 vW;
@@ -672,8 +675,8 @@ const terrenoMat = new THREE.ShaderMaterial({
       col += vec3(.5,.5,.95) * raggi * .06;
       col += vec3(.55,.55,1.) * smoothstep(.05, 0., abs(d - 7.05)) * .22;
       col += vec3(.55,.55,1.) * smoothstep(.04, 0., abs(d - 7.6)) * .1;
-      col += vec3(.18,.9,.7) * smoothstep(.04, 0., abs(d - 1.6)) * .35;
-      col += vec3(.18,.9,.7) * smoothstep(.03, 0., abs(d - 2.1)) * .15;
+      col += vec3(.18,.9,.7) * smoothstep(.04, 0., abs(d - 2.75)) * .35;
+      col += vec3(.18,.9,.7) * smoothstep(.03, 0., abs(d - 3.3)) * .15;
       // sentiero dallo spawn alla piazza
       float lato = abs(p.x);
       float tratto = smoothstep(5., 6.5, p.y) * smoothstep(10.5, 9., p.y);
@@ -783,7 +786,7 @@ function ricolora(o, colore, forza){
   return o;
 }
 
-const portali = MONDI.map((m, i) => {
+const portali = CON_PORTALE.map((m, i) => {
   const a = angoli[i];
   const g = new THREE.Group();
   g.position.copy(posPortali[i]); g.rotation.y = -a;
@@ -814,8 +817,75 @@ const portali = MONDI.map((m, i) => {
 });
 
 /* ---------- paesaggio (modelli/scenario.glb) ---------- */
-const ostacoli = [];          // cerchi {x, z, r} che il personaggio non attraversa
-const isole = [];
+const ostacoli = [{ x:PIAZZA.x, z:PIAZZA.z, r:2.3 }];   // cerchi {x, z, r} che il personaggio non attraversa (il primo è il Nexus)
+const isole = [], massi = [];
+const cintura = new THREE.Group(); cintura.rotation.set(.2, 0, .12); cielo.add(cintura);
+
+/* ---------- ologramma del Nexus: una mappa con un pianeta per ogni mondo ---------- */
+const NEXUS = -2, NEXUS_R = 4.4;
+const holo = new THREE.Group(); holo.position.set(PIAZZA.x, 3.05, PIAZZA.z); scene.add(holo);
+const holoDisco = new THREE.Group(); holoDisco.rotation.x = .28; holo.add(holoDisco);
+const holoPianeti = [];
+let holoImpulso = 0;
+{
+  const fascioMat = new THREE.ShaderMaterial({
+    uniforms:{ uC:{ value:C(TEAL) }, uT:{ value:0 } },
+    vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`uniform vec3 uC; uniform float uT; varying vec2 vUv;
+      void main(){ float a = pow(1. - vUv.y, 1.3) * (.75 + .25*sin(vUv.y*40. - uT*4.)); gl_FragColor = vec4(uC*a*.55, 1.); }`,
+    transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide
+  });
+  const fascio = new THREE.Mesh(new THREE.CylinderGeometry(1.05, .26, 1.55, 40, 1, true), fascioMat);
+  fascio.position.y = -.78; fascio.userData.mat = fascioMat; holo.add(fascio); holo.userData.fascio = fascio;
+  // galassia a spirale
+  const NG = 900, gp = new Float32Array(NG*3), gc = new Float32Array(NG*3);
+  const cA = C(TEAL), cB = C("#9a8cff"), cW = C("#ffffff"), tmpC = new THREE.Color();
+  for (let i = 0; i < NG; i++){
+    const r = Math.pow(rnd(), .75) * 1.05, ang = (i % 2) * Math.PI + r*4.4 + rnd(-.4, .4);
+    gp.set([Math.cos(ang)*r, rnd(-.04, .04)*(1.1 - r), Math.sin(ang)*r], i*3);
+    tmpC.copy(cA).lerp(cB, rnd()).lerp(cW, Math.max(0, .5 - r)*1.4);
+    gc.set([tmpC.r, tmpC.g, tmpC.b], i*3);
+  }
+  const gg = new THREE.BufferGeometry();
+  gg.setAttribute("position", new THREE.BufferAttribute(gp, 3)); gg.setAttribute("color", new THREE.BufferAttribute(gc, 3));
+  const galassia = new THREE.Points(gg, new THREE.PointsMaterial({ size:.065, vertexColors:true, transparent:true, opacity:.9, blending:THREE.AdditiveBlending, depthWrite:false }));
+  holoDisco.add(galassia); holo.userData.galassia = galassia;
+  // nucleo luminoso
+  const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+  const g2 = cv.getContext("2d"), gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.25, "rgba(150,255,225,.7)"); gr.addColorStop(1, "rgba(46,230,168,0)");
+  g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
+  const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(cv), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true }));
+  nucleo.scale.setScalar(.75); holo.add(nucleo); holo.userData.nucleo = nucleo;
+  // anelli di contorno
+  const anelloMat = new THREE.MeshBasicMaterial({ color:C(TEAL).multiplyScalar(1.4), transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false });
+  for (const [R, rx, rz] of [[1.16, Math.PI/2, 0], [1.3, Math.PI/2 + .5, .3], [1.3, Math.PI/2 - .4, -.5]]){
+    const a = new THREE.Mesh(new THREE.TorusGeometry(R, .007, 6, 128), anelloMat); a.rotation.set(rx, 0, rz); holo.add(a);
+  }
+  // un pianeta per ogni mondo, con la sua orbita
+  MONDI.forEach((m, k) => {
+    const r = .34 + .72 * (k + .5) / MONDI.length;
+    const orb = new THREE.Mesh(new THREE.TorusGeometry(r, .004, 4, 96), new THREE.MeshBasicMaterial({ color:C(m.colore), transparent:true, opacity:.28, blending:THREE.AdditiveBlending, depthWrite:false }));
+    orb.rotation.x = Math.PI/2; holoDisco.add(orb);
+    const pl = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), luce(m.colore, 2.6));
+    pl.userData = { r, f:k*2.4, v:.55/Math.sqrt(r) }; holoDisco.add(pl); holoPianeti.push(pl);
+  });
+  // scritta
+  const ce = document.createElement("canvas"); ce.width = 1024; ce.height = 300;
+  const ge = ce.getContext("2d"), te = new THREE.CanvasTexture(ce); te.colorSpace = THREE.SRGBColorSpace;
+  const scrivi = () => {
+    ge.clearRect(0, 0, 1024, 300); ge.textAlign = "center";
+    ge.font = "600 34px 'JetBrains Mono', monospace"; ge.fillStyle = TEAL;
+    ge.fillText(`TUTTI I MONDI  ·  ${pad(MONDI.length)}`, 512, 70);
+    ge.font = "800 112px 'Bricolage Grotesque', sans-serif"; ge.fillStyle = "#efeae0";
+    ge.shadowColor = TEAL; ge.shadowBlur = 30; ge.fillText("NEXUS", 512, 200); ge.shadowBlur = 0;
+    te.needsUpdate = true;
+  };
+  scrivi(); document.fonts.ready.then(scrivi);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:te, transparent:true, depthWrite:false }));
+  sp.scale.set(4.4, 1.29, 1); sp.position.y = 1.85; holo.add(sp);
+  const lx = new THREE.PointLight(C(TEAL), 6, 9, 2); holo.add(lx);
+}
 const colori = MONDI.map(m => m.colore);
 function posa(scenario, nome, x, z, { s = 1, ry = rnd(0, 6.28), col = null, forza = 0, y = 0, urto = 0, ombra = true } = {}){
   const o = scenario.getObjectByName(nome).clone(true);
@@ -862,6 +932,37 @@ function costruisciScenario(scenario){
     if (t < .55) posa(scenario, ["roccia_1","roccia_2","roccia_3"][i % 3], x, z, { s:rnd(1.6, 3.6), ombra:false });
     else if (t < .8) posa(scenario, "cristalli_1", x, z, { s:rnd(1.4, 2.6), col:col(i), ombra:false });
     else posa(scenario, "albero", x, z, { s:rnd(1, 1.5), col:col(i), forza:1.3, ombra:false });
+  }
+  // il Nexus al centro della piazza
+  const nx = scenario.getObjectByName("nexus");
+  if (nx){
+    const o = nx.clone(true); o.position.copy(PIAZZA);
+    o.traverse(m => { if (m.isMesh){ m.castShadow = true; m.receiveShadow = true; } });
+    ricolora(o, TEAL, 2); scene.add(o);
+  }
+  // asteroidi: una cintura lontana nel cielo e qualche masso che fluttua attorno alla sala
+  const tipi = [1, 2, 3].map(k => { let me = null; scenario.getObjectByName("asteroide_" + k)?.traverse(c => { if (c.isMesh && !me) me = c; }); return me; }).filter(Boolean);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler(), sv = new THREE.Vector3(), pv = new THREE.Vector3();
+  tipi.forEach((me, k) => {
+    const mat = me.material.clone(); mat.fog = false;
+    const n = 55, im = new THREE.InstancedMesh(me.geometry, mat, n);
+    for (let i = 0; i < n; i++){
+      const a = rnd(0, Math.PI*2), r = rnd(125, 178);
+      pv.set(Math.cos(a)*r, 44 + Math.sin(a*2 + k)*14 + rnd(-9, 9), Math.sin(a)*r);
+      q.setFromEuler(eu.set(rnd(0, 6.3), rnd(0, 6.3), rnd(0, 6.3)));
+      const s = rnd(1, 3.2) * (rnd() < .12 ? 2.2 : 1); sv.set(s, s*rnd(.7, 1), s);
+      im.setMatrixAt(i, m4.compose(pv, q, sv));
+    }
+    im.frustumCulled = false; cintura.add(im);
+  });
+  for (let i = 0; i < 16; i++){
+    const me = tipi[i % tipi.length]; if (!me) break;
+    const [x, z] = polare(rnd(-170, 170), rnd(30, 56));
+    const o = new THREE.Mesh(me.geometry, me.material);
+    const s = rnd(.9, 3.4); o.scale.set(s, s*rnd(.7, 1), s);
+    o.position.set(x, rnd(9, 26), z); o.rotation.set(rnd(0, 6.3), rnd(0, 6.3), 0);
+    o.userData = { y0:o.position.y, f:i*1.7, vx:rnd(-.12, .12), vy:rnd(-.15, .15) };
+    scene.add(o); massi.push(o);
   }
   // isole sospese
   [[-70, 62, 16, 2.2], [-28, 72, 24, 1.6], [30, 70, 20, 2.0], [74, 58, 14, 1.8], [118, 66, 22, 1.4], [-125, 60, 19, 1.5]].forEach(([g, r, y, s], k) => {
@@ -995,7 +1096,7 @@ addEventListener("keydown", e => {
   if (TASTI_GIOCO.includes(e.code)) e.preventDefault();
   if (e.code === "Escape" && entrando && entrando.fase === "dentro") esci();
   tasti[e.code] = true;
-  if (e.code === "KeyE" && vicino >= 0 && !entrando) entra(vicino);
+  if (e.code === "KeyE" && !entrando){ if (vicino === NEXUS) apriNexus(); else if (vicino >= 0) entra(vicino); }
   if (e.code === "KeyC" && !e.repeat && !entrando) prossimoPg();
   avviaVideo();
 });
@@ -1113,8 +1214,15 @@ function esci(){
 }
 eTorna.addEventListener("click", esci);
 addEventListener("pageshow", e => { if (e.persisted && entrando){ flash.classList.remove("on"); esci(); } });
+function apriNexus(){
+  if (entrando) return;
+  mondo.style.setProperty("--c", TEAL);
+  flash.classList.add("on"); holoImpulso = 1;
+  setTimeout(() => { flash.classList.remove("on"); document.getElementById("mondi").scrollIntoView({ behavior:"smooth" }); }, 450);
+}
 addEventListener("sala:vai", e => {
   if (entrando){ clearInterval(timerVai); entrataEl.classList.remove("on"); entrando = null; bloccato = false; }
+  if (!portali[e.detail]){ respawn(new THREE.Vector3(PIAZZA.x, 0, PIAZZA.z + 5.6), Math.PI); return; }   // giochi senza portale: davanti al Nexus
   const d = davantiA(e.detail, 6.5);
   respawn(d.punto, d.versoPortale);
 });
@@ -1125,7 +1233,22 @@ let vicino = -1;
 function mostraCarta(i){
   if (i === vicino) return;
   vicino = i;
-  if (i < 0){ cartaEl.classList.remove("on"); return; }
+  if (i === -1){ cartaEl.classList.remove("on"); return; }
+  const btnEntra = document.getElementById("c-entra");
+  if (i === NEXUS){
+    cartaEl.style.setProperty("--c", TEAL);
+    document.getElementById("c-num").textContent = "Nexus";
+    document.getElementById("c-fase").textContent = `${pad(MONDI.length)} mondi`;
+    document.getElementById("c-nome").textContent = "Nexus";
+    document.getElementById("c-gen").textContent = "La mappa di tutti i mondi";
+    document.getElementById("c-desc").textContent = "Qui ci sono tutti i giochi, anche quelli che non hanno ancora un portale nella sala.";
+    document.getElementById("c-azione").textContent = "Apri l'elenco completo";
+    btnEntra.textContent = "Apri";
+    cartaEl.classList.add("on");
+    document.documentElement.style.setProperty("--acc", TEAL);
+    return;
+  }
+  btnEntra.textContent = "Entra";
   const m = MONDI[i];
   cartaEl.style.setProperty("--c", m.colore);
   document.getElementById("c-num").textContent = `Mondo ${pad(i+1)}`;
@@ -1137,7 +1260,7 @@ function mostraCarta(i){
   cartaEl.classList.add("on");
   document.documentElement.style.setProperty("--acc", m.colore);
 }
-document.getElementById("c-entra").addEventListener("click", () => { if (vicino >= 0) entra(vicino); });
+document.getElementById("c-entra").addEventListener("click", () => { if (vicino === NEXUS) apriNexus(); else if (vicino >= 0) entra(vicino); });
 
 /* ---------- minimappa ---------- */
 const mm = document.getElementById("minimappa"), mg = mm.getContext("2d");
@@ -1155,6 +1278,8 @@ function disegnaMappa(){
   mg.beginPath(); mg.arc(X(PIAZZA.x), Z(PIAZZA.z), 7.05*S, 0, Math.PI*2); mg.stroke();
   mg.strokeStyle = TEAL; mg.lineWidth = 2;
   mg.beginPath(); mg.arc(X(SPAWN.x), Z(SPAWN.z), 2.4*S, 0, Math.PI*2); mg.stroke();
+  mg.fillStyle = "rgba(46,230,168,.35)"; mg.beginPath(); mg.arc(X(PIAZZA.x), Z(PIAZZA.z), 2.35*S, 0, Math.PI*2); mg.fill();
+  mg.fillStyle = TEAL; mg.beginPath(); mg.arc(X(PIAZZA.x), Z(PIAZZA.z), .7*S, 0, Math.PI*2); mg.fill();
   portali.forEach(p => {
     const x = X(p.g.position.x), z = Z(p.g.position.z);
     mg.save(); mg.translate(x, z); mg.rotate(-p.g.rotation.y);
@@ -1252,12 +1377,22 @@ function aggiorna(dt){
     p.gemma.rotation.y = t*1.2; p.gemma.position.y = BASE_Y + ALT + 1.12 + Math.sin(t*2 + p.i)*.06;
     p.rune.children.forEach(r => { const f = r.userData.f + t*.5; r.position.set(Math.cos(f)*(LARGH/2 + .15), Math.sin(f)*(ALT/2 + .15), 0); r.rotation.y = t*3; });
   });
+  if (migliore < 0 && Math.hypot(pos.x - PIAZZA.x, pos.z - PIAZZA.z) < NEXUS_R) migliore = NEXUS;
   if (!entrando) mostraCarta(migliore);
   accento.lerp(C(migliore >= 0 ? MONDI[migliore].colore : TEAL), 1 - Math.exp(-3*dt));
   if (migliore < 0 && !entrando) document.documentElement.style.setProperty("--acc", TEAL);
   cieloMat.uniforms.uC.value.copy(accento);
 
   isole.forEach(s => s.position.y = s.userData.y0 + Math.sin(t*.4 + s.userData.f)*.6);
+  massi.forEach(a => { a.rotation.x += dt*a.userData.vx; a.rotation.y += dt*a.userData.vy; a.position.y = a.userData.y0 + Math.sin(t*.3 + a.userData.f)*.5; });
+  cintura.rotation.y = t*.005;
+  // ologramma del Nexus
+  holoImpulso = Math.max(0, holoImpulso - dt*1.2);
+  holo.position.y = 3.05 + Math.sin(t*1.1)*.05;
+  holo.userData.galassia.rotation.y = t*.22;
+  holo.userData.nucleo.scale.setScalar(.75 + Math.sin(t*2.3)*.05 + holoImpulso*.9);
+  holo.userData.fascio.userData.mat.uniforms.uT.value = t;
+  holoPianeti.forEach(p => { const a = p.userData.f + t*p.userData.v; p.position.set(Math.cos(a)*p.userData.r, 0, Math.sin(a)*p.userData.r); });
   gigante.rotation.y = t*.01;
   for (let i = 0; i < NP; i++){ pp[i*3+1] += dt*.18; if (pp[i*3+1] > 12) pp[i*3+1] = 0; }
   polvGeo.attributes.position.needsUpdate = true;

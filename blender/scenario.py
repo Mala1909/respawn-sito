@@ -1,4 +1,4 @@
-﻿"""Oggetti della sala dei portali -> modelli/scenario.glb (un nodo per oggetto, tutti nell'origine).
+"""Oggetti della sala dei portali -> modelli/scenario.glb (un nodo per oggetto, tutti nell'origine).
 Materiali che iniziano con "Luce" vengono ricolorati dal sito col colore del gioco vicino."""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))
@@ -366,6 +366,90 @@ def isola(nome, seme=11):
     return gruppo(nome, parti)
 
 
+
+# ---------- asteroidi (una sola mesh e un materiale: il sito li moltiplica) ----------
+ASTEROIDE = materiale("Asteroide", "#5d5462", rough=.88)
+
+
+def asteroide(nome, seme, sx, sy, sz):
+    random.seed(seme)
+    o = prim('ico', 'a', ASTEROIDE, sub=4)
+    rumore(o, .32, 1.1, seme, .1)
+    crateri = [(Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1))).normalized(),
+                random.uniform(.16, .42)) for _ in range(8)]
+    for v in o.data.vertices:
+        n = v.co.normalized()
+        k = 1.
+        for c, r in crateri:
+            t = (n - c).length / r
+            if t < .8:
+                k -= r * .32 * (1 - (t / .8) ** 2)
+            elif t < 1.:
+                k += r * .1 * math.sin((t - .8) / .2 * math.pi)
+        v.co *= k
+    o.scale = (sx, sy, sz)
+    mod(o, 'DECIMATE', ratio=.2)
+    applica(o)
+    piatto(o)
+    o.name = o.data.name = nome
+    radici.append(o)
+    return o
+
+
+# ---------- Nexus: osservatorio olografico al centro della piazza ----------
+def nexus(nome):
+    parti = []
+    # pedana a tre gradoni
+    for r, h, z, mat in ((2.35, .2, 0, PIETRA), (1.95, .16, .2, PIETRA2), (1.5, .14, .36, PIETRA)):
+        parti.append(smussa(prim('cil', 't', mat, loc=(0, 0, z + h / 2), r1=r, h=h, seg=64, liscio=False), .025, 2))
+        parti.append(prim('toro', 'o', ORO, loc=(0, 0, z + h - .004), R=r - .03, r=.018, seg=64, segm=4))
+    parti.append(prim('toro', 'in', LUCE, loc=(0, 0, .362), R=1.73, r=.012, seg=96, segm=4))
+    parti.append(prim('toro', 'in2', LUCE, loc=(0, 0, .502), R=1.2, r=.01, seg=96, segm=4))
+    for k in range(16):
+        a = k / 16 * math.tau
+        parti.append(prim('ico', 'pu', LUCE, loc=(math.cos(a) * 2.15, math.sin(a) * 2.15, .2), sub=1, scala=(.035, .035, .02)))
+    # gradini e contrafforti
+    for k in range(4):
+        a = math.radians(-90 + k * 90 + 45)
+        c, s = math.cos(a), math.sin(a)
+        parti.append(smussa(prim('cubo', 'gr', PIETRA2, loc=(c * 2.5, s * 2.5, .05), rot=(0, 0, math.degrees(a) + 90), scala=(.9, .4, .1), liscio=False), .02, 1))
+    for k in range(8):
+        a = k / 8 * math.tau + math.pi / 8
+        parti.append(smussa(prim('cubo', 'cf', SCURA, loc=(math.cos(a) * 2.32, math.sin(a) * 2.32, .13), rot=(0, 0, math.degrees(a)), scala=(.18, .3, .26), liscio=False), .02, 1))
+    # colonna della console, ottagonale
+    parti.append(tornio('col', [(.62, .5), (.56, .6), (.43, .74), (.37, 1.12), (.45, 1.26), (.5, 1.34)], PIETRA2, seg=8, liscio=False))
+    for z, R_ in ((.7, .5), (1.16, .41)):
+        parti.append(prim('toro', 'ba', ORO, loc=(0, 0, z), R=R_, r=.025, seg=8, segm=4, liscio=False))
+    for k in range(8):
+        a = k / 8 * math.tau + math.pi / 8
+        parti.append(prim('cubo', 'li', LUCE, loc=(math.cos(a) * .375, math.sin(a) * .375, .94), rot=(0, 0, math.degrees(a)), scala=(.012, .06, .26), liscio=False))
+    # piatto della console con lente
+    parti.append(tornio('pi', [(.3, 1.32), (.7, 1.42), (.82, 1.49), (.79, 1.54), (.64, 1.5), (.3, 1.47)], PIETRA, seg=48))
+    parti.append(prim('toro', 'or', ORO, loc=(0, 0, 1.515), R=.8, r=.022, seg=64, segm=6))
+    parti.append(prim('cil', 'le', LUCE, loc=(0, 0, 1.49), r1=.27, h=.03, seg=32))
+    parti.append(prim('toro', 'lo', ORO, loc=(0, 0, 1.5), R=.29, r=.02, seg=32, segm=6))
+    # pannelli inclinati attorno al piatto
+    for k in range(6):
+        a = k / 6 * math.tau + math.pi / 6
+        c, s = math.cos(a), math.sin(a)
+        rz = math.degrees(a) - 90
+        parti.append(smussa(prim('cubo', 'pa', SCURA, loc=(c * .86, s * .86, 1.47), rot=(-38, 0, rz), scala=(.3, .05, .17), liscio=False), .012, 1))
+        parti.append(prim('cubo', 'sc', LUCE, loc=(c * .9, s * .9, 1.49), rot=(-38, 0, rz), scala=(.24, .012, .11), liscio=False))
+    # tre bracci che reggono l'ologramma (il davanti, verso -Y, resta libero)
+    for k in range(3):
+        a = math.radians(90 + k * 120)
+        c, s = math.cos(a), math.sin(a)
+        pt = lambda r, z, sc: (c * r, s * r, z, sc)
+        parti.append(smussa(prim('cubo', 'zo', PIETRA2, loc=(c * 1.78, s * 1.78, .5), rot=(0, 0, math.degrees(a)), scala=(.42, .34, .3), liscio=False), .03, 2))
+        parti.append(curva('br', [pt(1.8, .5, 1.25), pt(1.86, 1.5, 1.), pt(1.72, 2.7, .85), pt(1.4, 3.55, .7), pt(1.08, 3.78, .5)], PIETRA2, raggio=.11, res=10, lati=3))
+        for r, z in ((1.85, 1.2), (1.8, 2.15)):
+            parti.append(prim('toro', 'ab', ORO, loc=(c * r, s * r, z), R=.12, r=.022, seg=16, segm=4))
+        parti.append(curva('vn', [pt(1.73, .7, 1), pt(1.78, 1.5, 1), pt(1.64, 2.6, 1)], LUCE, raggio=.022, res=8, lati=1))
+        parti.append(prim('cono', 'pu', ORO, loc=(c * 1.0, s * 1.0, 3.74), rot=(0, 90, math.degrees(a) + 180), r1=.08, r2=0, h=.22, seg=6, liscio=False))
+        parti.append(prim('ico', 'gl', LUCE, loc=(c * 1.12, s * 1.12, 3.78), sub=1, scala=(.07, .07, .07)))
+    return gruppo(nome, parti)
+
+
 # ---------- costruzione ----------
 grappolo("cristalli_1", 7, 1.0, 1)
 grappolo("cristalli_2", 5, .7, 2)
@@ -378,6 +462,10 @@ funghi("funghi", 7)
 lanterna("lanterna")
 portale("portale")
 isola("isola", 11)
+nexus("nexus")
+asteroide("asteroide_1", 21, 1.0, .85, .8)
+asteroide("asteroide_2", 22, 1.3, .7, .75)
+asteroide("asteroide_3", 23, .9, .9, .95)
 
 for o in radici:
     o.location = (0, 0, 0)
@@ -391,6 +479,8 @@ if prev:
         (["colonna", "albero", "funghi", "lanterna"], (0, -9.5, 2.8), (0, 0, 1.3)),
         (["portale"], (2.5, -9, 2.5), (0, 0, 2.0)),
         (["isola"], (3, -9, 1.5), (0, 0, -.8)),
+        (["nexus"], (3.2, -7.5, 3.4), (0, 0, 1.8)),
+        (["asteroide_1", "asteroide_2", "asteroide_3"], (0, -9, 1.6), (0, 0, 0)),
     ]
     for n, (nomi, vista, guarda) in enumerate(gruppi):
         for o in radici:
