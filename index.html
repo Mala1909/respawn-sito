@@ -2,19 +2,19 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RESPAWN · mondi in costruzione</title>
-<meta name="description" content="Una sala di portali: i giochi in costruzione, uno per mondo.">
-<meta name="theme-color" content="#07070b">
+<meta name="description" content="Entra, cammina, scegli un portale: i giochi in costruzione, uno per mondo.">
+<meta name="theme-color" content="#06060c">
 <meta property="og:title" content="RESPAWN · mondi in costruzione">
-<meta property="og:description" content="Una sala di portali: i giochi in costruzione, uno per mondo.">
+<meta property="og:description" content="Entra, cammina, scegli un portale: i giochi in costruzione, uno per mondo.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307070b'/%3E%3Crect x='9' y='9' width='14' height='14' rx='1.5' transform='rotate(45 16 16)' fill='none' stroke='%232ee6a8' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#07070b; --bg2:#0d0d14; --ink:#efeae0; --muted:#8d8a99; --line:rgba(255,255,255,.08);
+  --bg:#06060c; --ink:#efeae0; --muted:#8d8a99; --line:rgba(255,255,255,.09);
   --acc:#2ee6a8; --display:"Bricolage Grotesque",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -24,84 +24,120 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 ::selection{background:var(--acc);color:#000}
 .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 /* ---------- barra in alto ---------- */
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,4vw,48px);pointer-events:none}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(16px,4vw,44px);pointer-events:none;transition:background .4s}
 .nav>*{pointer-events:auto}
-.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.28em}
+.nav.scorre{background:linear-gradient(180deg,rgba(6,6,12,.92),rgba(6,6,12,0))}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15rem;letter-spacing:.28em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .logo i{width:18px;height:18px;border:2px solid var(--acc);transform:rotate(45deg);display:block;transition:border-color .6s;animation:spin 8s linear infinite}
 @keyframes spin{to{transform:rotate(405deg)}}
-.nav ul{display:flex;gap:6px;list-style:none;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(10,10,16,.55);backdrop-filter:blur(12px)}
+.nav ul{display:flex;gap:6px;list-style:none;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(10,10,16,.6);backdrop-filter:blur(12px)}
 .nav ul a{display:block;padding:8px 16px;border-radius:999px;transition:background .25s,color .25s}
 .nav ul a:hover{background:rgba(255,255,255,.07)}
+.nav ul a.on{background:var(--acc);color:#07070b}
 
-/* ---------- sala 3D ---------- */
-#sala{position:relative;height:100vh;min-height:640px;overflow:hidden;background:radial-gradient(ellipse at 60% 40%,#14121f 0%,var(--bg) 70%)}
-#scena{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+/* ---------- caricamento ---------- */
+.caricamento{position:fixed;inset:0;z-index:200;display:grid;place-items:center;align-content:center;gap:26px;background:var(--bg);transition:opacity .8s ease,visibility .8s;user-select:none}
+.caricamento.via{opacity:0;visibility:hidden}
+.caricamento .anello{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.08);border-top-color:var(--acc);animation:gira 1s linear infinite;position:relative}
+.caricamento .anello::after{content:"";position:absolute;inset:14px;border:2px solid var(--acc);transform:rotate(45deg);border-radius:3px;animation:spin 3s linear infinite reverse}
+@keyframes gira{to{transform:rotate(360deg)}}
+.caricamento .mono{color:var(--muted)}
+.caricamento b{color:var(--ink);display:inline-block;min-width:3ch;text-align:right}
+
+/* ---------- il mondo ---------- */
+#mondo{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:var(--bg);user-select:none;-webkit-user-select:none}
+#scena{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
 #scena.drag{cursor:grabbing}
-#scena.punta{cursor:pointer}
-.vignetta{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(7,7,11,.75) 0%,transparent 22%,transparent 62%,var(--bg) 100%)}
-.titolo{position:absolute;top:118px;left:clamp(18px,4vw,48px);max-width:560px;pointer-events:none}
-.titolo .mono{color:var(--acc);transition:color .6s;display:flex;align-items:center;gap:10px}
-.titolo .mono::before{content:"";width:28px;height:1px;background:currentColor}
-.titolo h1{font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:.95;font-weight:800;letter-spacing:-.035em;margin-top:16px}
-.titolo h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--ink);opacity:.85}
+.vignetta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(6,6,12,.55) 0%,transparent 16%,transparent 80%,rgba(6,6,12,.7) 100%)}
+.hud{position:absolute;pointer-events:none;z-index:5}
+.obiettivo{top:92px;left:clamp(16px,4vw,44px);max-width:min(380px,60vw)}
+.obiettivo .mono{color:var(--acc);display:flex;align-items:center;gap:10px;transition:color .6s}
+.obiettivo .mono::before{content:"";width:22px;height:1px;background:currentColor}
+.obiettivo h1{font-size:clamp(1.5rem,2.6vw,2.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;margin-top:10px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+.obiettivo p{margin-top:8px;color:#bdb8c8;font-size:.92rem;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 
-.pannello{position:absolute;left:clamp(18px,4vw,48px);bottom:clamp(28px,6vh,64px);width:min(420px,calc(100% - 36px));padding:24px 24px 22px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(160deg,rgba(22,20,32,.72),rgba(10,10,16,.6));backdrop-filter:blur(14px);box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
-.pannello::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);transition:background .6s}
-.pannello .riga{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
-.fase{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);transition:all .6s}
+.tasti{left:clamp(16px,4vw,44px);bottom:26px;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
+.tasti div{display:flex;align-items:center;gap:8px;font-size:.78rem}
+.tasti kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border:1px solid rgba(255,255,255,.2);border-bottom-width:3px;border-radius:6px;font-family:var(--mono);font-size:.68rem;color:var(--ink);background:rgba(10,10,16,.6)}
+
+.minimappa{top:88px;right:clamp(16px,4vw,44px);width:150px;height:150px;border-radius:50%;border:1px solid var(--line);background:rgba(8,8,14,.6);backdrop-filter:blur(8px);overflow:hidden;box-shadow:0 10px 40px -10px rgba(0,0,0,.8)}
+.minimappa canvas{width:100%;height:100%;display:block}
+.minimappa::after{content:"N";position:absolute;top:4px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--muted)}
+
+.carta{left:50%;bottom:26px;transform:translate(-50%,20px);width:min(460px,calc(100% - 32px));padding:18px 20px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c,#fff) 45%,transparent);background:linear-gradient(160deg,rgba(22,20,32,.86),rgba(10,10,16,.8));backdrop-filter:blur(14px);opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 20px 60px -20px rgba(0,0,0,.9)}
+.carta.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.carta .riga{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+.fase{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c,var(--acc)) 45%,transparent);color:var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,transparent)}
 .fase::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;animation:batti 1.6s ease-in-out infinite}
 @keyframes batti{50%{opacity:.25}}
-.pannello h2{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:16px 0 4px;line-height:1}
-.pannello .genere{color:var(--muted);font-size:.92rem}
-.pannello p.desc{margin:14px 0 18px;line-height:1.55;font-size:.98rem;color:#cfcad6}
-.pannello .corpo{transition:opacity .28s,transform .28s}
-.pannello.cambia .corpo{opacity:0;transform:translateY(8px)}
-.bottoni{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;font-weight:600;font-size:.92rem;transition:transform .2s,background .25s,box-shadow .25s}
-.btn.pieno{background:var(--acc);color:#07070b;box-shadow:0 10px 30px -10px var(--acc)}
-.btn.pieno:hover{transform:translateY(-2px);box-shadow:0 16px 40px -10px var(--acc)}
-.btn.vuoto{border:1px solid var(--line);background:rgba(255,255,255,.03)}
-.btn.vuoto:hover{background:rgba(255,255,255,.08)}
-.btn[hidden]{display:none}
+.carta h2{font-size:1.7rem;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px;line-height:1}
+.carta .gen{color:var(--muted);font-size:.88rem}
+.carta p{margin-top:10px;font-size:.92rem;line-height:1.5;color:#cfcad6}
+.carta .azione{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--c);font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.carta .azione button{padding:10px 16px;border-radius:10px;background:var(--c);color:#07070b;font-weight:700;font-family:var(--display);letter-spacing:0;text-transform:none;font-size:.9rem}
 
-.comandi{position:absolute;right:clamp(18px,4vw,48px);bottom:clamp(28px,6vh,64px);display:flex;flex-direction:column;align-items:flex-end;gap:16px}
-.contatore{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
-.contatore b{color:var(--ink);font-size:2.6rem;font-family:var(--display);font-weight:800;letter-spacing:-.04em;margin-right:6px}
-.frecce{display:flex;gap:10px}
-.freccia{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:rgba(10,10,16,.55);backdrop-filter:blur(10px);transition:border-color .25s,transform .2s}
-.freccia:hover{border-color:var(--acc);transform:scale(1.06)}
-.freccia svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2}
-.punti{display:flex;gap:8px}
-.punti button{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);transition:width .35s,background .35s}
-.punti button.on{width:28px;background:var(--acc)}
-.suggerimento{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:var(--muted);pointer-events:none;white-space:nowrap}
-.no-webgl #scena{display:none}
-.no-webgl .sfondo-statico{display:block}
-.sfondo-statico{display:none;position:absolute;inset:0;background:radial-gradient(circle at 62% 45%,color-mix(in srgb,var(--acc) 35%,transparent),transparent 40%)}
+.scendi{left:50%;bottom:8px;transform:translateX(-50%);color:var(--muted);font-size:.62rem;white-space:nowrap;transition:opacity .3s}
+.carta.on ~ .scendi{opacity:0}
+
+/* comandi touch */
+.joy{position:absolute;left:0;bottom:0;width:50%;height:55%;z-index:6;display:none;touch-action:none}
+.joy-base{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);background:rgba(10,10,16,.35);backdrop-filter:blur(4px);left:90px;top:calc(100% - 100px);transition:opacity .2s;opacity:.55}
+.joy-pomo{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--acc);opacity:.85;box-shadow:0 0 24px var(--acc)}
+.joy.attivo .joy-base{opacity:1}
+.salta{position:absolute;right:22px;bottom:90px;z-index:6;width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:rgba(10,10,16,.5);display:none;place-items:center;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em}
+.tocco .joy{display:block}
+.tocco .salta{display:grid}
+.tocco .tasti{display:none}
+
+/* flash e ingresso */
+.flash{position:absolute;inset:0;z-index:20;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#fff 0%,var(--c,var(--acc)) 45%,#000 100%);transition:opacity .55s ease}
+.flash.on{opacity:1}
+.entrata{position:absolute;inset:0;z-index:21;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c,var(--acc)) 28%,#06060c) 0%,#06060c 70%);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.entrata.on{opacity:1;visibility:visible}
+.entrata-box{max-width:520px;text-align:center}
+.entrata-box .mono{color:var(--c,var(--acc))}
+.entrata-box h2{font-size:clamp(2.2rem,6vw,4rem);font-weight:800;letter-spacing:-.04em;line-height:.95;margin:14px 0 16px}
+.entrata-box p{color:#d3cedb;line-height:1.6}
+.entrata-box .arrivo{margin-top:14px;color:var(--muted)}
+.bottoni{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:12px;font-weight:600;font-size:.92rem;transition:transform .2s,background .25s,box-shadow .25s}
+.btn.pieno{background:var(--c,var(--acc));color:#07070b;box-shadow:0 10px 30px -10px var(--c,var(--acc))}
+.btn.pieno:hover{transform:translateY(-2px)}
+.btn.vuoto{border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.btn.vuoto:hover{background:rgba(255,255,255,.09)}
+.btn[hidden]{display:none}
+.no-webgl #scena,.no-webgl .hud,.no-webgl .joy,.no-webgl .salta{display:none}
+.no-webgl .avviso3d{display:grid}
+.avviso3d{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+
+/* ---------- fascia ---------- */
+.fascia{position:relative;overflow:hidden;padding:24px 0;transform:rotate(-1.6deg);margin:-12px -20px 0;border-block:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 7%,var(--bg));transition:background .6s,border-color .6s}
+.fascia-scorre{display:flex;width:max-content;animation:scorre 38s linear infinite}
+.fascia-scorre span{font-size:clamp(1.5rem,3vw,2.5rem);font-weight:800;letter-spacing:-.02em;padding-right:42px;white-space:nowrap;display:flex;align-items:center;gap:42px}
+.fascia-scorre span i{font-style:normal;color:var(--acc);font-size:.6em}
+.fascia-scorre span em{font-style:normal;color:transparent;-webkit-text-stroke:1.2px rgba(239,234,224,.55)}
+@keyframes scorre{to{transform:translateX(-50%)}}
 
 /* ---------- sezioni ---------- */
-section.blocco{position:relative;padding:120px clamp(18px,4vw,48px);max-width:1320px;margin:0 auto}
-.testa{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:54px}
+section.blocco{position:relative;padding:110px clamp(16px,4vw,44px);max-width:1320px;margin:0 auto}
+.testa{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:50px}
 .testa h3{font-size:clamp(2rem,4vw,3.4rem);font-weight:800;letter-spacing:-.035em;line-height:1}
 .testa p{max-width:420px;color:var(--muted);line-height:1.6}
 .testa .mono{color:var(--muted);display:block;margin-bottom:14px}
-
-/* schede con inclinazione 3D */
 .griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;perspective:1100px}
 .scheda{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;border-radius:22px;padding:14px;border:1px solid var(--line);background:linear-gradient(170deg,#121119,#0b0b11);transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s;cursor:pointer;scroll-margin-top:100px}
 .scheda.su{transition:transform .08s linear,border-color .3s}
 .scheda:hover{border-color:color-mix(in srgb,var(--c) 55%,transparent)}
-.scheda::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(500px circle at var(--mx) var(--my),rgba(255,255,255,.09),transparent 40%);opacity:0;transition:opacity .3s}
+.scheda::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(500px circle at var(--mx) var(--my),rgba(255,255,255,.08),transparent 40%);opacity:0;transition:opacity .3s}
 .scheda:hover::after{opacity:1}
-.scheda.evidenzia{animation:lampo 1.4s ease}
-@keyframes lampo{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 3px var(--c),0 0 60px -10px var(--c)}}
-.arte{position:relative;aspect-ratio:16/11;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 30%,#0b0b11),#0b0b11 70%);transform:translateZ(36px)}
-.arte img{width:100%;height:100%;object-fit:cover;display:block}
-.arte .lettera{position:absolute;inset:0;display:grid;place-items:center;font-size:6rem;font-weight:800;color:color-mix(in srgb,var(--c) 60%,transparent)}
-.arte img+.lettera{display:none}
-.arte .nastro{position:absolute;top:12px;left:-34px;transform:rotate(-35deg);background:repeating-linear-gradient(45deg,#f5c542 0 10px,#111 10px 20px);width:150px;height:18px;opacity:.9}
+.arte{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--c) 30%,#0b0b11),#0b0b11 70%);transform:translateZ(36px)}
+.arte video,.arte img{width:100%;height:100%;object-fit:cover;display:block}
+.arte .lettera{position:absolute;inset:0;display:grid;place-items:center;font-size:5rem;font-weight:800;color:color-mix(in srgb,var(--c) 60%,transparent)}
+.arte .nastro{position:absolute;top:12px;left:-34px;transform:rotate(-35deg);background:repeating-linear-gradient(45deg,#f5c542 0 10px,#111 10px 20px);width:150px;height:16px;opacity:.9}
+.arte .live{position:absolute;right:10px;bottom:10px;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.6);font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;color:#fff}
 .info{padding:18px 8px 6px;transform:translateZ(22px)}
 .info .alto{display:flex;justify-content:space-between;color:var(--muted)}
 .info h4{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;margin:10px 0 2px}
@@ -113,11 +149,12 @@ section.blocco{position:relative;padding:120px clamp(18px,4vw,48px);max-width:13
 .binario-et{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:.6rem}
 .etichette{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .etichette span{font-family:var(--mono);font-size:.66rem;padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.05);color:#b9b4c4}
+.info .apri{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:var(--c);font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.8;transition:gap .25s,opacity .25s}
+.scheda:hover .apri{gap:14px;opacity:1}
 
-/* cantiere: tabellone in prospettiva */
 .tabellone-wrap{perspective:1400px}
 .tabellone{--tx:0deg;--ty:0deg;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#0f0e16,#09090e);transform:rotateX(calc(16deg + var(--tx))) rotateY(var(--ty));transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 60px 120px -60px rgba(0,0,0,.9)}
-.colonna{min-height:300px;padding:22px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px;position:relative}
+.colonna{min-height:280px;padding:22px 16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
 .colonna:last-child{border-right:0}
 .colonna .mono{color:var(--muted);display:flex;justify-content:space-between}
 .colonna h5{font-size:1.2rem;font-weight:800;margin-bottom:10px}
@@ -128,89 +165,37 @@ section.blocco{position:relative;padding:120px clamp(18px,4vw,48px);max-width:13
 .gettone small{color:var(--muted);font-size:.8rem;line-height:1.4;display:block;margin-top:6px}
 .gettone::before{content:"";position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
 
-/* diario */
 .diario{list-style:none;position:relative;border-left:1px solid var(--line);margin-left:8px}
-.diario li{position:relative;padding:0 0 38px 34px;display:grid;grid-template-columns:150px 1fr;gap:20px;opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
-.diario li.vista{opacity:1;transform:none}
+.diario li{position:relative;padding:0 0 36px 34px;display:grid;grid-template-columns:150px 1fr;gap:20px}
 .diario li::before{content:"";position:absolute;left:-6px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--c)}
 .diario time{color:var(--muted)}
 .diario .tag{color:var(--c);margin-bottom:6px;display:block}
 .diario p{line-height:1.55;color:#d3cedb}
 
-footer{padding:60px clamp(18px,4vw,48px) 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);max-width:1320px;margin:0 auto}
-footer strong{color:var(--ink);letter-spacing:.28em}
-
-/* puntatore */
-.mirino{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--acc);border-radius:50%;pointer-events:none;z-index:100;transition:width .25s,height .25s,margin .25s,border-color .6s,opacity .3s;mix-blend-mode:difference;opacity:0}
-.mirino.grande{width:64px;height:64px;margin:-32px 0 0 -32px}
-@media (hover:hover) and (pointer:fine){.mirino{opacity:1}}
-
-/* ---------- rifiniture ---------- */
-body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.nav{transition:background .4s,padding .4s}
-.nav.scorre{background:linear-gradient(180deg,rgba(7,7,11,.92),rgba(7,7,11,0));padding-top:14px;padding-bottom:30px}
-.nav ul a.on{background:var(--acc);color:#07070b}
-
-.caricamento{position:fixed;inset:0;z-index:200;display:grid;place-items:center;align-content:center;gap:26px;background:var(--bg);transition:opacity .8s ease,visibility .8s;user-select:none}
-.caricamento.via{opacity:0;visibility:hidden}
-.caricamento .anello{width:74px;height:74px;border-radius:50%;border:1px solid rgba(255,255,255,.08);border-top-color:var(--acc);animation:gira 1s linear infinite;position:relative}
-.caricamento .anello::after{content:"";position:absolute;inset:14px;border:2px solid var(--acc);transform:rotate(45deg);border-radius:3px;animation:spin 3s linear infinite reverse}
-@keyframes gira{to{transform:rotate(360deg)}}
-.caricamento .mono{color:var(--muted)}
-.caricamento b{color:var(--ink);display:inline-block;min-width:3ch;text-align:right}
-
-.etichetta3d{position:absolute;left:0;top:0;z-index:5;pointer-events:none;padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c,#fff) 50%,transparent);background:rgba(10,10,16,.75);backdrop-filter:blur(8px);white-space:nowrap;opacity:0;transform:translate(-50%,-100%) translateY(6px);transition:opacity .2s,transform .2s}
-.etichetta3d.on{opacity:1;transform:translate(-50%,-100%)}
-.etichetta3d b{font-weight:800}
-.etichetta3d span{color:var(--c);margin-left:10px}
-
-.mini-binario{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px}
-.mini-binario span{height:3px;border-radius:9px;background:rgba(255,255,255,.1);transition:background .5s,box-shadow .5s}
-.mini-binario span.ok{background:var(--acc);box-shadow:0 0 10px -2px var(--acc)}
-
-.scorri{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);width:22px;height:34px;border:1.5px solid rgba(255,255,255,.25);border-radius:12px;pointer-events:none}
-.scorri::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:3px;background:var(--acc);animation:rotella 1.8s ease-in-out infinite}
-@keyframes rotella{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
-
-.fascia{position:relative;overflow:hidden;padding:26px 0;transform:rotate(-1.6deg);margin:-10px -20px 0;border-block:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 7%,var(--bg));transition:background .6s,border-color .6s}
-.fascia-scorre{display:flex;width:max-content;animation:scorre 38s linear infinite}
-.fascia:hover .fascia-scorre{animation-play-state:paused}
-.fascia-scorre span{font-size:clamp(1.6rem,3vw,2.6rem);font-weight:800;letter-spacing:-.02em;padding-right:42px;white-space:nowrap;display:flex;align-items:center;gap:42px}
-.fascia-scorre span i{font-style:normal;color:var(--acc);font-size:.6em;transition:color .6s}
-.fascia-scorre span em{font-style:normal;color:transparent;-webkit-text-stroke:1.2px rgba(239,234,224,.55)}
-@keyframes scorre{to{transform:translateX(-50%)}}
-
-.rivela{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.rivela{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
 .rivela.vista{opacity:1;transform:none}
 .scheda.rivela.vista{transform:rotateX(var(--rx)) rotateY(var(--ry))}
 .scheda.rivela{transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),border-color .3s}
 .scheda.rivela.su{transition:opacity .9s,transform .08s linear,border-color .3s}
-.arte img{transition:transform .8s cubic-bezier(.2,.8,.2,1)}
-.scheda:hover .arte img{transform:scale(1.07)}
-.info .apri{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:var(--c);font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75;transition:gap .25s,opacity .25s}
-.scheda:hover .apri{gap:14px;opacity:1}
 
-footer{align-items:center}
+footer{padding:56px clamp(16px,4vw,44px) 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--muted);max-width:1320px;margin:0 auto}
+footer strong{color:var(--ink);letter-spacing:.28em}
 footer nav{display:flex;gap:22px}
-footer nav a{transition:color .2s}
 footer nav a:hover{color:var(--ink)}
-.su-top{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;transition:border-color .25s,color .25s}
-.su-top:hover{border-color:var(--acc);color:var(--ink)}
+footer small{flex-basis:100%;font-size:.75rem;color:#5d5a69}
+footer small a{text-decoration:underline}
 
 @media (max-width:860px){
   .nav ul{display:none}
-  .scorri{display:none}
-  footer nav{display:none}
-  .titolo{top:86px}
-  .pannello{bottom:118px;padding:18px}
-  .pannello h2{font-size:1.6rem}
-  .pannello p.desc{display:none}
-  .comandi{left:18px;right:18px;bottom:28px;flex-direction:row;justify-content:space-between;align-items:center}
-  .contatore b{font-size:1.8rem}
-  .suggerimento{display:none}
+  .obiettivo{top:74px;max-width:calc(100% - 150px)}
+  .obiettivo p{display:none}
+  .minimappa{top:74px;width:96px;height:96px}
+  .carta{bottom:auto;top:200px;padding:14px 16px}
+  .carta p{display:none}
   .tabellone{grid-template-columns:1fr;transform:none}
   .colonna{min-height:auto;border-right:0;border-bottom:1px solid var(--line)}
   .diario li{grid-template-columns:1fr;gap:6px}
+  footer nav{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -220,10 +205,9 @@ footer nav a:hover{color:var(--ink)}
 </head>
 <body>
 <div class="caricamento" id="caricamento" aria-hidden="true"><div class="anello"></div><span class="mono">Respawn in corso · <b id="perc">0</b>%</span></div>
-<div class="mirino" id="mirino"></div>
 
 <header class="nav">
-  <a href="#sala" class="logo"><i></i>RESPAWN</a>
+  <a href="#mondo" class="logo"><i></i>RESPAWN</a>
   <ul class="mono">
     <li><a href="#mondi">Mondi</a></li>
     <li><a href="#cantiere">Cantiere</a></li>
@@ -231,56 +215,63 @@ footer nav a:hover{color:var(--ink)}
   </ul>
 </header>
 
-<!-- SALA DEI PORTALI -->
-<section id="sala">
-  <canvas id="scena" aria-label="Sala 3D dei mondi: trascina per ruotare"></canvas>
-  <div class="sfondo-statico"></div>
+<!-- IL MONDO DA ESPLORARE -->
+<section id="mondo">
+  <canvas id="scena" tabindex="0" aria-label="Mondo 3D: muovi il personaggio fino ai portali dei giochi"></canvas>
   <div class="vignetta"></div>
-  <div class="etichetta3d" id="etichetta3d"><b></b><span class="mono"></span></div>
-  <div class="scorri"></div>
 
-  <div class="titolo">
+  <div class="hud obiettivo">
     <span class="mono" id="sottotitolo">Sala dei portali</span>
-    <h1>Mondi in<br><em>costruzione.</em></h1>
+    <h1>Scegli un portale.<br>Attraversalo.</h1>
+    <p>Ogni portale è un gioco in costruzione. Dentro c'è un pezzo di partita.</p>
   </div>
 
-  <div class="pannello" id="pannello" aria-live="polite">
-    <div class="riga mono"><span id="p-num">01</span><span class="fase" id="p-fase">Prototipo</span></div>
-    <div class="corpo">
-      <h2 id="p-nome">—</h2>
-      <div class="genere" id="p-genere">—</div>
-      <div class="mini-binario" id="p-binario"><span></span><span></span><span></span><span></span><span></span></div>
-      <p class="desc" id="p-desc"></p>
+  <div class="hud minimappa"><canvas id="minimappa" width="300" height="300"></canvas></div>
+
+  <div class="hud tasti">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o frecce · muoviti</div>
+    <div><kbd>Shift</kbd> corri · <kbd>Spazio</kbd> salta · <kbd>E</kbd> entra</div>
+    <div>trascina col mouse per girare la visuale</div>
+  </div>
+
+  <div class="hud carta" id="carta">
+    <div class="riga mono"><span id="c-num">Mondo 01</span><span class="fase" id="c-fase">Prototipo</span></div>
+    <h2 id="c-nome">—</h2>
+    <div class="gen" id="c-gen">—</div>
+    <p id="c-desc"></p>
+    <div class="azione"><span id="c-azione">Attraversa il portale</span><button id="c-entra">Entra</button></div>
+  </div>
+  <div class="hud scendi mono">Scorri per l'elenco dei mondi ↓</div>
+
+  <div class="joy" id="joy"><div class="joy-base" id="joy-base"><div class="joy-pomo" id="joy-pomo"></div></div></div>
+  <button class="salta" id="salta" aria-label="Salta">SALTA</button>
+
+  <div class="flash" id="flash"></div>
+  <div class="entrata" id="entrata" role="dialog" aria-modal="true" aria-labelledby="e-nome">
+    <div class="entrata-box">
+      <span class="mono" id="e-sopra"></span>
+      <h2 id="e-nome"></h2>
+      <p id="e-testo"></p>
+      <p class="mono arrivo" id="e-arrivo"></p>
       <div class="bottoni">
-        <a class="btn pieno" id="p-scheda" href="#mondi">Apri la scheda</a>
-        <a class="btn vuoto" id="p-anteprima" href="#" target="_blank" rel="noopener" hidden>Anteprima ↗</a>
+        <a class="btn pieno" id="e-vai" hidden>Entra ora ↗</a>
+        <button class="btn vuoto" id="e-torna">Torna nella sala</button>
       </div>
     </div>
   </div>
-
-  <div class="comandi">
-    <div class="contatore"><b id="c-num">01</b>/ <span id="c-tot">05</span></div>
-    <div class="punti" id="punti"></div>
-    <div class="frecce">
-      <button class="freccia" id="prec" aria-label="Mondo precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="freccia" id="succ" aria-label="Mondo successivo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-  </div>
-  <div class="suggerimento mono">Trascina per ruotare · ← → · clic su un portale</div>
+  <div class="avviso3d">Il tuo browser non riesce a mostrare il mondo 3D.<br>Scorri in basso per l'elenco dei mondi.</div>
 </section>
 
 <div class="fascia" aria-hidden="true"><div class="fascia-scorre" id="fascia"></div></div>
 
-<!-- SCHEDE -->
 <section class="blocco" id="mondi">
   <div class="testa">
     <div><span class="mono">01 · I mondi</span><h3>Ogni portale,<br>un gioco diverso.</h3></div>
-    <p>Nessuno è finito. Qui trovi a che punto è ciascuno, cosa sta diventando e, quando c'è, un'anteprima da provare.</p>
+    <p>Nessuno è finito. Qui trovi a che punto è ciascuno e cosa sta diventando. Clicca una scheda per tornare davanti al suo portale.</p>
   </div>
   <div class="griglia" id="griglia"></div>
 </section>
 
-<!-- CANTIERE -->
 <section class="blocco" id="cantiere">
   <div class="testa">
     <div><span class="mono">02 · Il cantiere</span><h3>Da un'idea<br>a un mondo.</h3></div>
@@ -289,7 +280,6 @@ footer nav a:hover{color:var(--ink)}
   <div class="tabellone-wrap"><div class="tabellone" id="tabellone"></div></div>
 </section>
 
-<!-- DIARIO -->
 <section class="blocco" id="diario">
   <div class="testa">
     <div><span class="mono">03 · Novità</span><h3>Gli annunci.</h3></div>
@@ -301,39 +291,40 @@ footer nav a:hover{color:var(--ink)}
 <footer>
   <span><strong>RESPAWN</strong> &nbsp;·&nbsp; mondi in costruzione</span>
   <nav class="mono"><a href="#mondi">Mondi</a><a href="#cantiere">Cantiere</a><a href="#diario">Novità</a></nav>
-  <a href="#sala" class="su-top mono">Torna alla sala ↑</a>
+  <a href="#mondo" class="btn vuoto mono">Torna nella sala ↑</a>
+  <small>Personaggio: RobotExpressive di Tomás Laulhé, modifiche di Don McCurdy (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>).</small>
 </footer>
 
 <script>
 /* =====================================================================
    I MONDI — per aggiungere o aggiornare un gioco cambia solo questa lista.
    fase: 0 Idea · 1 Prototipo · 2 Sviluppo · 3 Beta · 4 Uscita
-   forma: aspetto del portale 3D (elementi, sigillo, nexus, arena, vuoto)
-   anteprima: link a una versione giocabile, oppure null
+   clip: video di partita mostrato nel portale (cartella anteprime/), oppure null
+   anteprima: link alla versione giocabile (attraversando il portale si va lì), oppure null
    ===================================================================== */
 const FASI = ["Idea","Prototipo","Sviluppo","Beta","Uscita"];
 const MONDI = [
-  { id:"spiriti", nome:"Spiriti Elementali", forma:"elementi", colore:"#2ee6a8", fase:1,
+  { id:"spiriti", nome:"Spiriti Elementali", colore:"#2ee6a8", fase:1, clip:"anteprime/spiriti.mp4",
     genere:"Azione 2D · metroidvania", motore:"HTML5 Canvas", piattaforme:["PC","Browser"],
     desc:"Cinque spiriti elementali da cambiare al volo: combattimento rapido da anime ed esplorazione a piattaforme in pixel art.",
     prossimo:"Nuove zone da esplorare.",
     etichette:["pixel art","5 elementi","risveglio"], anteprima:null },
-  { id:"sigil", nome:"SIGIL", forma:"sigillo", colore:"#e0b04a", fase:2,
+  { id:"sigil", nome:"SIGIL", colore:"#e0b04a", fase:2, clip:"anteprime/sigil.mp4",
     genere:"Carte · strategia a turni", motore:"Web app (PWA)", piattaforme:["Browser","Telefono"],
     desc:"Ogni notte il Sigillo si allenta e sale l'Ombra, che gioca le tue stesse carte. Sei ore, tre rovine, cinque casate.",
     prossimo:"Più carte e più modi di giocare.",
     etichette:["carte","casate","duello"], anteprima:"https://mala1909.github.io/sigil/" },
-  { id:"nexus", nome:"Nexus di Cenere", forma:"nexus", colore:"#ff6a3d", fase:2,
+  { id:"nexus", nome:"Nexus di Cenere", colore:"#ff6a3d", fase:2, clip:"anteprime/nexus.mp4",
     genere:"Dark fantasy · battaglie automatiche", motore:"Godot 4", piattaforme:["Telefono","Browser"],
     desc:"Un accampamento che cresce nella nebbia di cenere, un bosco da esplorare e battaglie a stanze con i Legati.",
     prossimo:"Nuovi edifici per l'accampamento.",
     etichette:["isometrico","6 Legati","2 boss"], anteprima:"https://mala1909.github.io/nexus-di-cenere-web/" },
-  { id:"arena", nome:"Emberfall", forma:"arena", colore:"#b6f03c", fase:1,
+  { id:"arena", nome:"Emberfall", colore:"#b6f03c", fase:1, clip:"anteprime/arena.mp4",
     genere:"Roguelite · arena a ondate", motore:"HTML5 Canvas", piattaforme:["PC","Browser"],
     desc:"Muoviti, mira e scatta tra le ondate di mostri; tra un'ondata e l'altra potenzi l'eroe. Titolo ancora da decidere.",
     prossimo:"Un nome e un mondo tutto suo.",
     etichette:["mouse e tastiera","ondate","potenziamenti"], anteprima:null },
-  { id:"prossimo", nome:"Prossimo mondo", forma:"vuoto", colore:"#9a8cff", fase:0,
+  { id:"prossimo", nome:"Prossimo mondo", colore:"#9a8cff", fase:0, clip:null,
     genere:"Ancora da immaginare", motore:"—", piattaforme:[],
     desc:"Questo portale è ancora spento. Il prossimo gioco nascerà qui.",
     prossimo:"Un'idea.",
@@ -351,80 +342,31 @@ const DIARIO = [
 </script>
 
 <script>
-/* ---------- interfaccia (funziona anche senza 3D) ---------- */
+/* ---------- parti della pagina che funzionano anche senza 3D ---------- */
 (() => {
   const $ = s => document.querySelector(s);
   const pad = n => String(n).padStart(2,"0");
   const byId = Object.fromEntries(MONDI.map(m => [m.id, m]));
-  let attivo = 0;
-
-  // puntini
-  const punti = $("#punti");
-  MONDI.forEach((m,i) => {
-    const b = document.createElement("button");
-    b.setAttribute("aria-label", m.nome);
-    b.onclick = () => VARCO.vai(i);
-    punti.appendChild(b);
-  });
-  $("#c-tot").textContent = pad(MONDI.length);
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   $("#sottotitolo").textContent = `Sala dei portali · ${pad(MONDI.length)} mondi`;
 
-  function mostra(i, subito){
-    const m = MONDI[i];
-    const p = $("#pannello");
-    const riempi = () => {
-      $("#p-num").textContent = `Mondo ${pad(i+1)}`;
-      $("#p-fase").textContent = FASI[m.fase];
-      $("#p-nome").textContent = m.nome;
-      $("#p-genere").textContent = m.genere + (m.nomeNota ? ` · ${m.nomeNota}` : "");
-      $("#p-desc").textContent = m.desc;
-      [...$("#p-binario").children].forEach((s,k) => s.classList.toggle("ok", k <= m.fase));
-      $("#p-scheda").href = "#mondo-" + m.id;
-      const a = $("#p-anteprima");
-      if (m.anteprima){ a.hidden = false; a.href = m.anteprima; } else a.hidden = true;
-      p.classList.remove("cambia");
-    };
-    if (subito) riempi(); else { p.classList.add("cambia"); setTimeout(riempi, 220); }
-    $("#c-num").textContent = pad(i+1);
-    [...punti.children].forEach((b,k) => b.classList.toggle("on", k===i));
-    document.documentElement.style.setProperty("--acc", m.colore);
-  }
-
-  window.VARCO = {
-    get attivo(){ return attivo; },
-    vai(i, daScena){
-      const n = MONDI.length; i = ((i % n) + n) % n;
-      if (i === attivo && !daScena) { mostra(i, true); }
-      attivo = i; mostra(i);
-      if (!daScena) window.dispatchEvent(new CustomEvent("varco:vai", { detail:i }));
-    },
-    apriScheda(i){
-      const el = document.getElementById("mondo-" + MONDI[i].id);
-      if (!el) return;
-      el.scrollIntoView({ behavior:"smooth", block:"center" });
-      el.classList.remove("evidenzia"); void el.offsetWidth; el.classList.add("evidenzia");
-    },
-    immagini:{}
+  window.SALA = {
+    vaiAlPortale(i){
+      document.getElementById("mondo").scrollIntoView({ behavior:"smooth" });
+      dispatchEvent(new CustomEvent("sala:vai", { detail:i }));
+    }
   };
-
-  $("#prec").onclick = () => VARCO.vai(attivo-1);
-  $("#succ").onclick = () => VARCO.vai(attivo+1);
-  $("#p-scheda").onclick = e => { e.preventDefault(); VARCO.apriScheda(attivo); };
-  addEventListener("keydown", e => {
-    if (e.target.closest("input,textarea")) return;
-    const salaVisibile = $("#sala").getBoundingClientRect().bottom > innerHeight*.4;
-    if (!salaVisibile) return;
-    if (e.key === "ArrowRight") VARCO.vai(attivo+1);
-    if (e.key === "ArrowLeft") VARCO.vai(attivo-1);
-  });
 
   // schede
   const griglia = $("#griglia");
   MONDI.forEach((m,i) => {
     const s = document.createElement("article");
     s.className = "scheda"; s.id = "mondo-" + m.id; s.style.setProperty("--c", m.colore);
+    const arte = m.clip
+      ? `<video muted loop playsinline preload="none" poster="${m.clip.replace(".mp4",".jpg")}" src="${m.clip}"></video><span class="live">PARTITA</span>`
+      : `<span class="lettera">?</span>`;
     s.innerHTML = `
-      <div class="arte"><span class="lettera">${m.nome[0]}</span><span class="nastro"></span></div>
+      <div class="arte">${arte}<span class="nastro"></span></div>
       <div class="info">
         <div class="alto mono"><span>Mondo ${pad(i+1)}</span><span style="color:${m.colore}">${FASI[m.fase]}</span></div>
         <h4>${m.nome}</h4>
@@ -433,34 +375,29 @@ const DIARIO = [
         <div class="binario">${FASI.map((_,k)=>`<span class="${k<=m.fase?"ok":""}"></span>`).join("")}</div>
         <div class="binario-et mono">${FASI.map(f=>`<span>${f}</span>`).join("")}</div>
         <div class="etichette">${[...m.piattaforme, ...m.etichette].map(t=>`<span>${t}</span>`).join("")}</div>
-        ${m.anteprima ? `<div class="bottoni" style="margin-top:16px"><a class="btn vuoto" href="${m.anteprima}" target="_blank" rel="noopener">Prova l'anteprima ↗</a></div>` : `<span class="apri">Vai al portale <span>→</span></span>`}
+        <span class="apri">Vai al portale <span>→</span></span>
       </div>`;
-    s.addEventListener("click", e => {
-      if (e.target.closest("a")) return;
-      VARCO.vai(i); document.getElementById("sala").scrollIntoView({ behavior:"smooth" });
-    });
+    s.addEventListener("click", () => SALA.vaiAlPortale(i));
     griglia.appendChild(s);
   });
-  VARCO.mettiImmagine = (id, url) => {
-    const arte = document.querySelector(`#mondo-${id} .arte`);
-    if (!arte || arte.querySelector("img")) return;
-    const img = new Image(); img.src = url; img.alt = ""; arte.prepend(img);
-  };
+  // i video delle schede partono solo quando si vedono
+  const ioV = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) v.play().catch(()=>{}); else v.pause();
+  }), { threshold:.3 });
+  griglia.querySelectorAll("video").forEach(v => ioV.observe(v));
 
-  // inclinazione 3D delle schede
-  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   if (fine) document.querySelectorAll(".scheda").forEach(s => {
     s.addEventListener("pointermove", e => {
       const r = s.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height;
       s.classList.add("su");
-      s.style.setProperty("--ry", ((x-.5)*16)+"deg");
-      s.style.setProperty("--rx", ((.5-y)*12)+"deg");
+      s.style.setProperty("--ry", ((x-.5)*14)+"deg"); s.style.setProperty("--rx", ((.5-y)*10)+"deg");
       s.style.setProperty("--mx", x*100+"%"); s.style.setProperty("--my", y*100+"%");
     });
     s.addEventListener("pointerleave", () => { s.classList.remove("su"); s.style.setProperty("--rx","0deg"); s.style.setProperty("--ry","0deg"); });
   });
 
-  // tabellone del cantiere
+  // tabellone
   const tab = $("#tabellone");
   FASI.forEach((f,k) => {
     const col = document.createElement("div"); col.className = "colonna";
@@ -470,7 +407,7 @@ const DIARIO = [
       (qui.length ? "" : `<div class="vuota">${k===4 ? "Il primo che arriva qui accende il portale." : "Nessun mondo, per ora."}</div>`);
     tab.appendChild(col);
   });
-  tab.querySelectorAll(".gettone").forEach(g => g.onclick = () => VARCO.apriScheda(+g.dataset.i));
+  tab.querySelectorAll(".gettone").forEach(g => g.onclick = () => SALA.vaiAlPortale(+g.dataset.i));
   if (fine) {
     const w = $(".tabellone-wrap");
     w.addEventListener("pointermove", e => {
@@ -481,7 +418,7 @@ const DIARIO = [
     w.addEventListener("pointerleave", () => { tab.style.setProperty("--tx","0deg"); tab.style.setProperty("--ty","0deg"); });
   }
 
-  // diario
+  // novità
   const fmt = new Intl.DateTimeFormat("it-IT", { day:"numeric", month:"long", year:"numeric" });
   const lista = $("#lista-diario");
   DIARIO.forEach(d => {
@@ -490,25 +427,18 @@ const DIARIO = [
     li.innerHTML = `<time class="mono" datetime="${d.data}">${fmt.format(new Date(d.data+"T12:00"))}</time><div><span class="tag mono">${m.nome}</span><p>${d.testo}</p></div>`;
     lista.appendChild(li);
   });
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("vista"); io.unobserve(e.target); } }), { threshold:.2 });
-  lista.querySelectorAll("li").forEach((li,k) => { li.style.transitionDelay = (k%4)*80+"ms"; io.observe(li); });
 
-  // fascia scorrevole
+  // fascia
   const parole = [...MONDI.filter(m => m.fase > 0).map(m => m.genere.split(" · ")[0]), "In costruzione"];
   const giro = parole.map(p => `<em>${p}</em><i>✦</i>`).join("").replace(/<em>In costruzione<\/em>/, "In costruzione");
   $("#fascia").innerHTML = `<span>${giro}</span><span>${giro}</span>`;
 
   // comparsa graduale
-  document.querySelectorAll(".testa, .scheda, .tabellone-wrap").forEach(el => el.classList.add("rivela"));
-  document.querySelectorAll(".scheda").forEach((s,k) => s.style.transitionDelay = (k%3)*90 + "ms");
-  const io2 = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add("vista"); io2.unobserve(e.target);
-    setTimeout(() => e.target.style.transitionDelay = "", 1200);
-  }), { threshold:.15 });
+  document.querySelectorAll(".testa, .scheda, .tabellone-wrap, .diario li").forEach(el => el.classList.add("rivela"));
+  const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("vista"); io2.unobserve(e.target); } }), { threshold:.12 });
   document.querySelectorAll(".rivela").forEach(el => io2.observe(el));
 
-  // barra in alto: sfondo quando si scorre e sezione attiva
+  // barra in alto
   const nav = $(".nav");
   const suScroll = () => nav.classList.toggle("scorre", scrollY > innerHeight*.6);
   addEventListener("scroll", suScroll, { passive:true }); suScroll();
@@ -516,489 +446,690 @@ const DIARIO = [
   const io3 = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) voci.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
   }), { rootMargin:"-45% 0px -50% 0px" });
-  ["sala","mondi","cantiere","diario"].forEach(id => io3.observe(document.getElementById(id)));
+  ["mondo","mondi","cantiere","diario"].forEach(id => io3.observe(document.getElementById(id)));
 
-  // schermata di caricamento
+  // caricamento
   const car = $("#caricamento"), perc = $("#perc");
   let p = 0, pronto = false;
   const avanza = setInterval(() => {
-    p += pronto ? 12 : Math.max(.4, (88 - p) * .06);
+    p += pronto ? 12 : Math.max(.3, (88 - p) * .05);
     if (p >= 100) { p = 100; clearInterval(avanza); setTimeout(() => car.classList.add("via"), 150); }
     perc.textContent = Math.floor(p);
   }, 30);
   addEventListener("varco:pronto", () => pronto = true);
-  setTimeout(() => pronto = true, 5000); // se il 3D non parte, si entra comunque
-
-  // mirino
-  const mir = $("#mirino");
-  addEventListener("pointermove", e => { mir.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; });
-  document.addEventListener("pointerover", e => mir.classList.toggle("grande", !!e.target.closest("a,button,.scheda,.gettone,#scena.punta")));
-
-  mostra(0, true);
+  setTimeout(() => pronto = true, 8000);
 })();
 </script>
 
 <script type="module">
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-const sala = document.getElementById("sala");
+const mondo = document.getElementById("mondo");
 const canvas = document.getElementById("scena");
-const lento = matchMedia("(prefers-reduced-motion:reduce)").matches ? .25 : 1;
+const tocco = matchMedia("(pointer:coarse)").matches;
+if (tocco) mondo.classList.add("tocco");
+const pad = n => String(n).padStart(2,"0");
 
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:"high-performance" });
-} catch (e) { sala.classList.add("no-webgl"); throw e; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+} catch (e) { mondo.classList.add("no-webgl"); dispatchEvent(new Event("varco:pronto")); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, tocco ? 1.25 : 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-const FONDO = 0x07070b;
+const FONDO = 0x06060c;
 scene.background = new THREE.Color(FONDO);
-scene.fog = new THREE.FogExp2(FONDO, .045);
-const camera = new THREE.PerspectiveCamera(38, 1, .1, 120);
-
-scene.add(new THREE.HemisphereLight(0x8890ff, 0x100c08, .55));
-const chiave = new THREE.DirectionalLight(0xfff1dd, 1.6); chiave.position.set(4, 8, 6); scene.add(chiave);
-const luceAcc = new THREE.PointLight(0xffffff, 18, 9, 1.6); scene.add(luceAcc);
+scene.fog = new THREE.FogExp2(FONDO, .016);
+const camera = new THREE.PerspectiveCamera(52, 1, .1, 400);
 
 /* ---------- aiuti ---------- */
 const C = c => new THREE.Color(c);
-const luce = (c, k=3) => new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(k) });
-const solido = (c, o={}) => new THREE.MeshStandardMaterial({ color:c, roughness:.5, metalness:.25, flatShading:true, ...o });
-const rnd = (a,b) => a + Math.random()*(b-a);
+const luce = (c, k=3) => new THREE.MeshBasicMaterial({ color:C(c).multiplyScalar(k) });
+const solido = (c, o={}) => new THREE.MeshStandardMaterial({ color:c, roughness:.6, metalness:.2, flatShading:true, ...o });
+let seme = 11;
+const rnd = (a=0, b=1) => { seme = (seme * 16807) % 2147483647; return a + (seme / 2147483647) * (b - a); };
+const TEAL = "#2ee6a8";
 
-function scia(colore, n=26){
-  const pos = new Float32Array(n*3), col = new Float32Array(n*3), c = C(colore).multiplyScalar(2.4);
-  for (let i=0;i<n;i++){ const f = 1 - i/n; col.set([c.r*f*f, c.g*f*f, c.b*f*f], i*3); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos,3));
-  g.setAttribute("color", new THREE.BufferAttribute(col,3));
-  const linea = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
-  linea.frustumCulled = false;
-  let pieno = false;
-  return { linea, spingi(v){
-    if (!pieno){ for (let i=0;i<n;i++) pos.set([v.x,v.y,v.z], i*3); pieno = true; }
-    pos.copyWithin(3, 0, (n-1)*3); pos.set([v.x,v.y,v.z], 0);
-    g.attributes.position.needsUpdate = true;
-  }};
+/* ---------- luci ---------- */
+scene.add(new THREE.HemisphereLight(0x8a8fff, 0x140e0a, 1.1));
+const sole = new THREE.DirectionalLight(0xffe2c4, 2.2);
+sole.castShadow = true;
+sole.shadow.mapSize.set(1024, 1024);
+Object.assign(sole.shadow.camera, { left:-7, right:7, top:7, bottom:-7, near:1, far:40 });
+sole.shadow.bias = -0.0006;
+scene.add(sole, sole.target);
+
+/* ---------- cielo e stelle ---------- */
+const cieloMat = new THREE.ShaderMaterial({
+  side:THREE.BackSide, depthWrite:false, fog:false,
+  uniforms:{ uC:{ value:C(TEAL) } },
+  vertexShader:`varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`uniform vec3 uC; varying vec3 vP;
+    void main(){
+      float h = vP.y;
+      vec3 c = mix(vec3(.04,.034,.07), vec3(.01,.01,.022), smoothstep(0.,.55,h));
+      c += uC * .07 * smoothstep(.22,0.,abs(h-.03));
+      c = mix(c, vec3(.02,.02,.035), smoothstep(0.,-.15,h));
+      gl_FragColor = vec4(c,1.);
+    }`
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(220, 32, 16), cieloMat));
+{
+  const N = 1600, p = new Float32Array(N*3);
+  for (let i=0;i<N;i++){
+    const v = new THREE.Vector3().randomDirection(); v.y = Math.abs(v.y)*.9 + .05; v.normalize().multiplyScalar(200);
+    p.set([v.x,v.y,v.z], i*3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color:0xd8dcff, size:1.6, sizeAttenuation:false, transparent:true, opacity:.75, fog:false, depthWrite:false })));
 }
 
-/* ---------- le forme dei mondi ---------- */
-const FORME = {
-  elementi(m){
-    const g = new THREE.Group();
-    const nucleo = new THREE.Mesh(new THREE.OctahedronGeometry(.5,0), solido(0x0f3a30, { emissive:C(m.colore), emissiveIntensity:.7, metalness:.7, roughness:.18 }));
-    nucleo.scale.y = 1.45; g.add(nucleo);
-    const guscio = new THREE.Mesh(new THREE.OctahedronGeometry(.78,0), new THREE.MeshBasicMaterial({ color:C(m.colore).multiplyScalar(1.6), wireframe:true, transparent:true, opacity:.4 }));
-    guscio.scale.y = 1.45; g.add(guscio);
-    const colori = [0xff5a1f, 0xffe14a, 0x3fa9ff, 0xc8a063, 0x6ad04a]; // fuoco fulmine acqua terra natura
-    const v = new THREE.Vector3();
-    const sfere = colori.map((c,i) => {
-      const o = new THREE.Mesh(new THREE.IcosahedronGeometry(.1,1), luce(c, 3.2));
-      const s = scia(c); g.add(o, s.linea);
-      return { o, s, fase:i/5*Math.PI*2, incl:(i-2)*.42, r:1.08 + (i%2)*.12, vel:1.1 + i*.08 };
-    });
-    return { g, agg(t){
-      nucleo.rotation.y = t*.7; guscio.rotation.y = -t*.35; guscio.rotation.z = Math.sin(t*.5)*.15;
-      sfere.forEach(b => {
-        const a = t*b.vel + b.fase;
-        v.set(Math.cos(a)*b.r, Math.sin(a)*b.r*Math.sin(b.incl), Math.sin(a)*b.r*Math.cos(b.incl));
-        b.o.position.copy(v); b.s.spingi(v);
-      });
-    }};
-  },
+/* ---------- disposizione ---------- */
+const SPAWN = new THREE.Vector3(0, 0, 15);
+const PIAZZA = new THREE.Vector3(0, 0, -6), RAGGIO = 14;
+const N = MONDI.length;
+const angoli = MONDI.map((_,i) => THREE.MathUtils.degToRad(N > 1 ? -62 + i*(124/(N-1)) : 0));
 
-  sigillo(m){
-    const g = new THREE.Group();
-    const pietra = new THREE.Mesh(new THREE.CylinderGeometry(.95,1.02,.14,7), solido(0x2b2620, { roughness:.85 }));
-    pietra.position.y = -.55; g.add(pietra);
-    const oro = luce(m.colore, 2.6);
-    [.84,.56].forEach(r => { const t = new THREE.Mesh(new THREE.TorusGeometry(r,.013,6,90), oro); t.rotation.x = Math.PI/2; t.position.y = -.47; g.add(t); });
-    const rune = new THREE.Group(); rune.position.y = -.47; g.add(rune);
-    for (let i=0;i<14;i++){ const a = i/14*Math.PI*2; const b = new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.11), oro); b.position.set(Math.cos(a)*.7,0,Math.sin(a)*.7); b.rotation.y = -a; rune.add(b); }
-    // stella del sigillo
-    const stella = new THREE.Group(); stella.position.y = -.46; g.add(stella);
-    [0, Math.PI].forEach(r0 => {
-      const pts = [0,1,2,3].map(k => { const a = r0 + k/3*Math.PI*2; return new THREE.Vector3(Math.cos(a)*.48,0,Math.sin(a)*.48); });
-      stella.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:C(m.colore).multiplyScalar(2.4) })));
-    });
-    // carte delle casate
-    const casate = [0xc9a24a, 0x6f8f3a, 0x8a5bd6, 0x3fa58f, 0xb04a4a];
-    const ventaglio = new THREE.Group(); g.add(ventaglio);
-    const carte = casate.map((c,i) => {
-      const carta = new THREE.Group();
-      const corpo = new THREE.Mesh(new THREE.BoxGeometry(.42,.62,.02), solido(0x15131a, { metalness:.5, roughness:.4 }));
-      const bordo = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.38,.58,.024)), new THREE.LineBasicMaterial({ color:C(c).multiplyScalar(2.6) }));
-      const gemma = new THREE.Mesh(new THREE.OctahedronGeometry(.06,0), luce(c, 2.8)); gemma.position.z = .02;
-      const gemma2 = gemma.clone(); gemma2.position.z = -.02;
-      carta.add(corpo, bordo, gemma, gemma2); ventaglio.add(carta);
-      return { carta, i };
-    });
-    return { g, agg(t){
-      stella.rotation.y = t*.25; rune.rotation.y = -t*.12;
-      ventaglio.rotation.y = t*.45;
-      carte.forEach(({carta,i}) => {
-        const a = i/5*Math.PI*2;
-        carta.position.set(Math.cos(a)*.62, .12 + Math.sin(t*1.4 + i)*.08, Math.sin(a)*.62);
-        carta.rotation.set(0, -a + Math.PI/2, Math.sin(t + i)*.12);
-      });
-    }};
-  },
-
-  nexus(m){
-    const g = new THREE.Group(); g.rotation.y = Math.PI/4;
-    const isola = new THREE.Group(); g.add(isola);
-    const toni = [0x3a3532, 0x46403b, 0x302c2a, 0x524a43];
-    for (let x=-2;x<=2;x++) for (let z=-2;z<=2;z++){
-      if (Math.abs(x)+Math.abs(z) > 3) continue;
-      const h = .14 + Math.random()*.12 + (Math.abs(x)+Math.abs(z) < 2 ? .06 : 0);
-      const b = new THREE.Mesh(new THREE.BoxGeometry(.3,h,.3), solido(toni[(x*3+z*7+20)%4]));
-      b.position.set(x*.31, -.4 + h/2, z*.31); isola.add(b);
-    }
-    const roccia = new THREE.Mesh(new THREE.ConeGeometry(.95,1.1,6), solido(0x1d1a19, { roughness:.95 }));
-    roccia.rotation.x = Math.PI; roccia.position.y = -.95; isola.add(roccia);
-    // tende
-    [[.55,.2],[-.45,.45],[.15,-.6]].forEach(([x,z]) => {
-      const t = new THREE.Mesh(new THREE.ConeGeometry(.16,.3,4), solido(0x6b5844)); t.position.set(x,-.08,z); t.rotation.y = Math.PI/4; isola.add(t);
-    });
-    // braciere
-    const braciere = new THREE.Mesh(new THREE.CylinderGeometry(.13,.09,.16,8), solido(0x252220, { metalness:.7 }));
-    braciere.position.y = -.1; isola.add(braciere);
-    const fiamma = new THREE.Mesh(new THREE.ConeGeometry(.09,.32,6), luce(m.colore, 4)); fiamma.position.y = .12; isola.add(fiamma);
-    const fuoco = new THREE.PointLight(C(m.colore), 4, 3, 2); fuoco.position.y = .3; isola.add(fuoco);
-    // braci che salgono
-    const N = 70, pos = new Float32Array(N*3), vita = new Float32Array(N);
-    for (let i=0;i<N;i++){ vita[i] = Math.random(); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos,3));
-    const braci = new THREE.Points(geo, new THREE.PointsMaterial({ color:C(m.colore).multiplyScalar(3), size:.045, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
-    braci.frustumCulled = false; isola.add(braci);
-    // nebbia di cenere
-    const nebbia = new THREE.Mesh(new THREE.TorusGeometry(1.15,.06,8,80), new THREE.MeshBasicMaterial({ color:0x8a827a, transparent:true, opacity:.18, depthWrite:false }));
-    nebbia.rotation.x = Math.PI/2; nebbia.position.y = -.35; g.add(nebbia);
-    let ultimo = 0;
-    return { g, agg(t){
-      const dt = Math.min(.05, t - ultimo); ultimo = t;
-      fiamma.scale.set(1 + Math.sin(t*13)*.12, 1 + Math.sin(t*9)*.22, 1);
-      fuoco.intensity = 3.5 + Math.sin(t*11)*.8;
-      for (let i=0;i<N;i++){
-        vita[i] += dt*.45; if (vita[i] > 1) vita[i] -= 1;
-        const v = vita[i], a = i*2.399 + t*.3;
-        pos[i*3] = Math.cos(a)*(.05 + v*.35); pos[i*3+1] = .1 + v*1.6; pos[i*3+2] = Math.sin(a)*(.05 + v*.35);
+/* ---------- terreno ---------- */
+const posPortali = angoli.map(a => new THREE.Vector3(PIAZZA.x + Math.sin(a)*RAGGIO, 0, PIAZZA.z - Math.cos(a)*RAGGIO));
+const terrenoMat = new THREE.ShaderMaterial({
+  uniforms:{ uT:{ value:0 }, uP:{ value:posPortali }, uC:{ value:MONDI.map(m => C(m.colore)) }, uS:{ value:SPAWN } },
+  vertexShader:`varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader:`
+    uniform float uT; uniform vec3 uP[${N}]; uniform vec3 uC[${N}]; uniform vec3 uS; varying vec3 vW;
+    void main(){
+      vec2 p = vW.xz;
+      vec2 q = p / 2.;
+      vec2 g = abs(fract(q - .5) - .5) / fwidth(q);
+      float riga = 1. - min(min(g.x, g.y), 1.);
+      float d = length(p - vec2(0., -2.));
+      float vicino = smoothstep(70., 6., d);
+      vec3 col = vec3(.02,.02,.034) + vec3(.1,.11,.18) * riga * vicino * .55;
+      // sentiero dallo spawn alla piazza
+      float lato = abs(p.x);
+      float sent = smoothstep(1.7, 1.4, lato) * smoothstep(-3., -1., p.y) * smoothstep(17., 15., p.y);
+      col = mix(col, vec3(.05,.05,.08), sent*.8);
+      float bordo = smoothstep(.06, 0., abs(lato - 1.55)) * smoothstep(-3., -1., p.y) * smoothstep(17., 15., p.y);
+      col += vec3(.18,.9,.7) * bordo * .35;
+      float frecce = sent * smoothstep(.2, 0., abs(fract(p.y*.35 + uT*.5) - .5) - .3) * smoothstep(.9, .2, lato);
+      col += vec3(.18,.9,.7) * frecce * .08;
+      // aloni dei portali
+      for (int i = 0; i < ${N}; i++){
+        float dd = length(p - uP[i].xz);
+        col += uC[i] * smoothstep(7., 0., dd) * .16;
+        col += uC[i] * smoothstep(.08, 0., abs(dd - 4.6)) * .3 * smoothstep(9., 2., dd);
       }
-      geo.attributes.position.needsUpdate = true;
-      nebbia.rotation.z = t*.1; nebbia.scale.setScalar(1 + Math.sin(t*.8)*.04);
-    }};
-  },
+      // piazza
+      float dp = length(p - vec2(0., -6.));
+      col += vec3(.5,.5,.9) * smoothstep(.05, 0., abs(dp - 8.5)) * .12;
+      col += vec3(.5,.5,.9) * smoothstep(.04, 0., abs(dp - 9.1)) * .07;
+      // spawn
+      float ds = length(p - uS.xz);
+      col += vec3(.18,.9,.7) * (smoothstep(.07, 0., abs(ds - 2.6)) * .6 + smoothstep(2.6, 0., ds) * .08);
+      col = mix(vec3(.022,.02,.04), col, .25 + .75*vicino);
+      gl_FragColor = vec4(col, 1.);
+    }`
+});
+const terreno = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), terrenoMat);
+terreno.rotation.x = -Math.PI/2; scene.add(terreno);
+const ombre = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.ShadowMaterial({ opacity:.5 }));
+ombre.rotation.x = -Math.PI/2; ombre.position.y = .01; ombre.receiveShadow = true; scene.add(ombre);
 
-  arena(m){
-    const g = new THREE.Group();
-    const piano = new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.06,6), solido(0x1c1626, { roughness:.7 }));
-    piano.position.y = -.5; g.add(piano);
-    const esagono = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([0,1,2,3,4,5].map(k => new THREE.Vector3(Math.cos(k/6*Math.PI*2)*1.1, 0, Math.sin(k/6*Math.PI*2)*1.1))), new THREE.LineBasicMaterial({ color:C(m.colore).multiplyScalar(2.2) }));
-    esagono.position.y = -.46; esagono.rotation.y = Math.PI/6; g.add(esagono);
-    const eroe = new THREE.Mesh(new THREE.IcosahedronGeometry(.2,0), solido(C(m.colore).multiplyScalar(.6), { emissive:C(m.colore), emissiveIntensity:.8 }));
-    g.add(eroe);
-    const armi = [0,1,2,3,4].map(k => { const a = new THREE.Mesh(new THREE.ConeGeometry(.045,.22,5), luce(0xffd36a, 2.4)); g.add(a); return a; });
-    const nemici = Array.from({ length:20 }, (_,i) => {
-      const n = new THREE.Mesh(new THREE.TetrahedronGeometry(.075,0), solido(0x8c2340, { emissive:0xff3b5c, emissiveIntensity:.9 }));
-      g.add(n); return { n, s:Math.random(), a:Math.random()*Math.PI*2, v:rnd(.18,.3) };
-    });
-    return { g, agg(t){
-      eroe.position.y = -.2 + Math.abs(Math.sin(t*3))*.12; eroe.rotation.y = t*1.5; eroe.rotation.x = t*.7;
-      armi.forEach((a,k) => {
-        const an = t*2.2 + k/5*Math.PI*2;
-        a.position.set(Math.cos(an)*.48, eroe.position.y, Math.sin(an)*.48);
-        a.rotation.set(0, 0, 0); a.rotation.z = -Math.PI/2; a.rotation.y = -an;
-      });
-      nemici.forEach(e => {
-        const f = (t*e.v + e.s) % 1;           // da fuori verso l'eroe, poi spariscono
-        const r = 1.05 - f*.55;
-        e.n.position.set(Math.cos(e.a + f*.8)*r, -.4 + Math.abs(Math.sin(t*8 + e.a))*.05, Math.sin(e.a + f*.8)*r);
-        e.n.scale.setScalar(f > .9 ? (1-f)*10 : Math.min(1, f*8));
-        e.n.rotation.y = t*4;
-      });
-    }};
-  },
-
-  vuoto(m){
-    const g = new THREE.Group();
-    const rete = new THREE.Mesh(new THREE.IcosahedronGeometry(.75,1), new THREE.MeshBasicMaterial({ color:C(m.colore).multiplyScalar(1.4), wireframe:true, transparent:true, opacity:.28 }));
-    g.add(rete);
-    const N = 260, pos = new Float32Array(N*3), base = [];
-    for (let i=0;i<N;i++){ const v = new THREE.Vector3().randomDirection().multiplyScalar(rnd(.2,.6)); base.push(v); }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos,3));
-    const nube = new THREE.Points(geo, new THREE.PointsMaterial({ color:C(m.colore).multiplyScalar(2.5), size:.035, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false }));
-    nube.frustumCulled = false; g.add(nube);
-    const anello = new THREE.Mesh(new THREE.TorusGeometry(1.05,.008,4,120), new THREE.MeshBasicMaterial({ color:C(m.colore).multiplyScalar(1.5), transparent:true, opacity:.5 }));
-    anello.rotation.x = Math.PI/2.4; g.add(anello);
-    return { g, agg(t){
-      rete.rotation.set(t*.2, t*.3, 0);
-      const k = .75 + Math.sin(t*1.3)*.25;
-      base.forEach((v,i) => { pos[i*3] = v.x*k + Math.sin(t+i)*.02; pos[i*3+1] = v.y*k; pos[i*3+2] = v.z*k; });
-      geo.attributes.position.needsUpdate = true;
-      anello.rotation.z = t*.4;
-    }};
-  }
-};
-
-/* ---------- materiali condivisi ---------- */
-const fascioMat = col => new THREE.ShaderMaterial({
-  uniforms:{ uC:{ value:C(col) }, uA:{ value:0 } },
+/* ---------- pedana di spawn ---------- */
+const pedana = new THREE.Group(); pedana.position.copy(SPAWN); scene.add(pedana);
+{
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, .14, 48), solido(0x101018, { metalness:.7, roughness:.35, flatShading:false }));
+  base.position.y = .07; base.receiveShadow = true; pedana.add(base);
+  const anello = new THREE.Mesh(new THREE.TorusGeometry(1.95, .03, 8, 96), luce(TEAL, 1.6)); anello.rotation.x = Math.PI/2; anello.position.y = .15; pedana.add(anello);
+  const anello2 = new THREE.Mesh(new THREE.TorusGeometry(1.2, .015, 6, 80), luce(TEAL, 1.6)); anello2.rotation.x = Math.PI/2; anello2.position.y = .15; pedana.add(anello2);
+}
+const raggioMat = new THREE.ShaderMaterial({
+  uniforms:{ uA:{ value:0 }, uC:{ value:C(TEAL) } },
   vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader:`uniform vec3 uC; uniform float uA; varying vec2 vUv;
-    void main(){ float a = pow(1.-vUv.y, 2.2) * uA; float s = .7 + .3*sin(vUv.x*80.); gl_FragColor = vec4(uC*a*s*1.6, 1.); }`,
+  fragmentShader:`uniform float uA; uniform vec3 uC; varying vec2 vUv;
+    void main(){ float a = pow(1. - vUv.y, 1.6) * uA; float s = .75 + .25*sin(vUv.x*60.); gl_FragColor = vec4(uC*a*s*2.2, 1.); }`,
   transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide
 });
+const raggio = new THREE.Mesh(new THREE.CylinderGeometry(.85, 1.05, 14, 32, 1, true), raggioMat);
+raggio.position.y = 7; scene.add(raggio);
 
-/* ---------- la giostra dei portali ---------- */
-const palco = new THREE.Group(); scene.add(palco);
-const giostra = new THREE.Group(); palco.add(giostra);
-const R = 5.2, PASSO = Math.PI*2 / MONDI.length;
-const portali = MONDI.map((m,i) => {
-  const p = new THREE.Group(); const ang = i*PASSO;
-  p.position.set(Math.sin(ang)*R, 0, Math.cos(ang)*R); p.rotation.y = ang;
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.32,.36,48), solido(0x101017, { metalness:.75, roughness:.35, flatShading:false }));
-  base.position.y = -.18; p.add(base);
-  const gradino = new THREE.Mesh(new THREE.CylinderGeometry(1.42,1.5,.12,48), solido(0x0b0b10, { metalness:.6, roughness:.5, flatShading:false }));
-  gradino.position.y = -.42; p.add(gradino);
-  const anelloMat = new THREE.MeshBasicMaterial({ color:C(m.colore) });
-  const anello = new THREE.Mesh(new THREE.TorusGeometry(1.155,.018,8,96), anelloMat); anello.rotation.x = Math.PI/2; anello.position.y = .005; p.add(anello);
-  const fm = fascioMat(m.colore);
-  const fascio = new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.12,4,48,1,true), fm); fascio.position.y = 2; p.add(fascio);
-  const forma = FORME[m.forma](m); forma.g.position.y = 1.55; p.add(forma.g);
-  const presa = new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,3.6,12), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false }));
-  presa.position.y = 1.2; presa.userData.i = i; p.add(presa);
-  giostra.add(p);
-  return { m, p, forma, anelloMat, fm, presa, ang, sopra:0, colore:C(m.colore) };
-});
+/* lanterne lungo il sentiero */
+for (let z = 11; z >= 0; z -= 3.6) for (const s of [-1, 1]) {
+  const palo = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, 1.3, 6), solido(0x1a1922, { metalness:.6 }));
+  palo.position.set(s*2.3, .65, z); palo.castShadow = true; scene.add(palo);
+  const sfera = new THREE.Mesh(new THREE.IcosahedronGeometry(.16, 1), luce(TEAL, 2.4));
+  sfera.position.set(s*2.3, 1.45, z); scene.add(sfera);
+}
 
-/* pavimento con griglia polare */
-const pavMat = new THREE.ShaderMaterial({
-  uniforms:{ uC:{ value:C(MONDI[0].colore) }, uT:{ value:0 } },
+/* ---------- i portali ---------- */
+const nulla = new THREE.DataTexture(new Uint8Array([0,0,0,255]), 1, 1); nulla.needsUpdate = true;
+const video = [];
+const LARGH = 6.2, ALT = 3.49, BASE_Y = .22;   // schermo 16:9
+
+function etichetta(m, i){
+  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 300;
+  const g = cv.getContext("2d");
+  const disegna = () => {
+    g.clearRect(0,0,cv.width,cv.height);
+    g.textAlign = "center";
+    g.font = "600 34px 'JetBrains Mono', monospace";
+    g.fillStyle = m.colore;
+    g.fillText(`MONDO ${pad(i+1)}  ·  ${FASI[m.fase].toUpperCase()}`, 512, 70);
+    g.font = "800 112px 'Bricolage Grotesque', sans-serif";
+    g.fillStyle = "#efeae0";
+    g.shadowColor = m.colore; g.shadowBlur = 30;
+    g.fillText(m.nome, 512, 200, 980);
+    tex.needsUpdate = true;
+  };
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  disegna(); document.fonts.ready.then(disegna);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false, fog:true }));
+  sp.scale.set(6.4, 1.875, 1);
+  return sp;
+}
+
+const schermoMat = (m, map, rumore) => new THREE.ShaderMaterial({
+  uniforms:{ map:{ value:map }, uC:{ value:C(m.colore) }, uT:{ value:0 }, uOn:{ value:0 }, uRum:{ value:rumore ? 1 : 0 } },
   vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader:`uniform vec3 uC; uniform float uT; varying vec2 vUv;
+  fragmentShader:`
+    uniform sampler2D map; uniform vec3 uC; uniform float uT, uOn, uRum; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){
-      vec2 p = vUv*2.-1.; float r = length(p); float a = atan(p.y,p.x);
-      float gr = r*16.; float anelli = 1.-min(abs(fract(gr-.5)-.5)/fwidth(gr),1.);
-      float ga = a/6.2831853*60.; float raggi = (1.-min(abs(fract(ga-.5)-.5)/fwidth(ga),1.)) * smoothstep(.12,.45,r);
-      float sfuma = smoothstep(1.,.15,r);
-      float onda = smoothstep(.06,0.,abs(fract(r*1.6 - uT*.12)-.5)-.44);
-      float sotto = smoothstep(.22,0.,length(p-vec2(0.,-.347)));
-      vec3 c = uC*(anelli*.28 + raggi*.09 + onda*.25)*sfuma + uC*sotto*.55 + vec3(.012,.012,.02)*sfuma;
-      gl_FragColor = vec4(c,1.);
-    }`,
-  blending:THREE.AdditiveBlending, transparent:true, depthWrite:false
+      vec2 c = vUv - .5;
+      float bordo = max(abs(c.x)*2., abs(c.y)*2.);
+      vec2 uv = vUv + normalize(c + 1e-4) * sin(length(c)*38. - uT*3.) * .004 * smoothstep(.55, 1., bordo);
+      vec3 col = texture2D(map, uv).rgb;
+      if (uRum > .5){
+        float n = h(floor(vUv*vec2(180.,100.)) + floor(uT*20.));
+        float giro = smoothstep(.02, 0., abs(length(c*vec2(1.78,1.)) - .28 - .02*sin(uT*2.)));
+        col = vec3(n)*.22 + uC*.06 + uC*giro*1.2;
+      }
+      col *= .92 + .08*sin(vUv.y*420. + uT*5.);
+      col *= 1. - smoothstep(.72, 1., bordo)*.45;
+      col += uC * pow(smoothstep(.8, 1., bordo), 2.) * 1.4;
+      col *= .5 + .45*uOn;
+      gl_FragColor = vec4(col, 1.);
+    }`
 });
-const pav = new THREE.Mesh(new THREE.PlaneGeometry(30,30), pavMat); pav.rotation.x = -Math.PI/2; pav.position.y = -.48; palco.add(pav);
 
-/* il grande varco alle spalle */
-const varco = new THREE.Group(); varco.position.set(0, 2.4, -2.5); palco.add(varco);
-const varcoMat = new THREE.MeshBasicMaterial({ color:C(MONDI[0].colore) });
-const varcoMat2 = new THREE.MeshBasicMaterial({ color:C(MONDI[0].colore), transparent:true, opacity:.35 });
-const v1 = new THREE.Mesh(new THREE.TorusGeometry(4.6,.025,8,200), varcoMat); varco.add(v1);
-const v2 = new THREE.Mesh(new THREE.TorusGeometry(4.95,.01,6,200), varcoMat2); varco.add(v2);
+const portali = MONDI.map((m, i) => {
+  const a = angoli[i];
+  const g = new THREE.Group();
+  g.position.copy(posPortali[i]); g.rotation.y = -a;
+  scene.add(g);
+  const pietra = solido(0x17161f, { metalness:.55, roughness:.45 });
+  const lastra = new THREE.Mesh(new THREE.BoxGeometry(LARGH + 2.4, .14, 3.4), pietra);
+  lastra.position.y = .07; lastra.receiveShadow = true; g.add(lastra);
+  const pilX = LARGH/2 + .45;
+  for (const s of [-1, 1]){
+    const pil = new THREE.Mesh(new THREE.BoxGeometry(.6, ALT + .9, .8), pietra);
+    pil.position.set(s*pilX, BASE_Y + (ALT + .9)/2 - .2, 0); pil.castShadow = true; g.add(pil);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(.9, .3, 1.0), pietra);
+    cap.position.set(s*pilX, BASE_Y + ALT + .55, 0); g.add(cap);
+    const striscia = new THREE.Mesh(new THREE.BoxGeometry(.05, ALT - .2, .82), luce(m.colore, 2.2));
+    striscia.position.set(s*(pilX - .31), BASE_Y + ALT/2 + .1, 0); g.add(striscia);
+  }
+  const archi = new THREE.Mesh(new THREE.BoxGeometry(LARGH + 2.0, .45, .85), pietra);
+  archi.position.y = BASE_Y + ALT + .5; archi.castShadow = true; g.add(archi);
+  const gemma = new THREE.Mesh(new THREE.OctahedronGeometry(.32, 0), luce(m.colore, 3));
+  gemma.position.y = BASE_Y + ALT + 1.15; g.add(gemma);
+  // cornice luminosa dello schermo
+  const fili = [[LARGH + .12, .06, 0, BASE_Y + ALT + .03], [LARGH + .12, .06, 0, BASE_Y - .03]];
+  fili.forEach(([w,h,x,y]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, .06), luce(m.colore, 2.6)); f.position.set(x, y, .05); g.add(f); });
+  // schermo con la partita
+  let map = nulla;
+  if (m.clip){
+    const v = document.createElement("video");
+    Object.assign(v, { src:m.clip, muted:true, loop:true, playsInline:true, preload:"auto" });
+    v.setAttribute("muted",""); v.setAttribute("playsinline","");
+    video.push(v);
+    map = new THREE.VideoTexture(v); map.colorSpace = THREE.SRGBColorSpace;
+  }
+  const mat = schermoMat(m, map, !m.clip);
+  const schermo = new THREE.Mesh(new THREE.PlaneGeometry(LARGH, ALT), mat);
+  schermo.position.set(0, BASE_Y + ALT/2, .05); g.add(schermo);
+  const retro = new THREE.Mesh(new THREE.PlaneGeometry(LARGH, ALT), new THREE.MeshBasicMaterial({ color:C(m.colore).multiplyScalar(.15) }));
+  retro.rotation.y = Math.PI; retro.position.set(0, BASE_Y + ALT/2, -.05); g.add(retro);
+  // rune che girano attorno
+  const rune = new THREE.Group(); rune.position.set(0, BASE_Y + ALT/2, .3); g.add(rune);
+  for (let k = 0; k < 12; k++){
+    const r = new THREE.Mesh(new THREE.OctahedronGeometry(.07, 0), luce(m.colore, 2.4));
+    r.userData.f = k/12 * Math.PI*2; rune.add(r);
+  }
+  const et = etichetta(m, i); et.position.set(0, BASE_Y + ALT + 2.1, 0); g.add(et);
+  const lp = new THREE.PointLight(C(m.colore), 10, 13, 2); lp.position.set(0, 2.2, 2.6); g.add(lp);
+  return { m, i, g, mat, rune, gemma, a, pilX, normale:new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), prima:99, vicino:0 };
+});
+
+/* grande anello alle spalle della piazza */
+const varco = new THREE.Group(); varco.position.set(0, 10, -36); scene.add(varco);
+const varcoMat = new THREE.MeshBasicMaterial({ color:C(TEAL).multiplyScalar(2) });
+const varcoMat2 = new THREE.MeshBasicMaterial({ color:C(TEAL), transparent:true, opacity:.4 });
+varco.add(new THREE.Mesh(new THREE.TorusGeometry(15, .09, 8, 220), varcoMat));
 const tacche = new THREE.Group(); varco.add(tacche);
-for (let i=0;i<72;i++){ const a = i/72*Math.PI*2; const t = new THREE.Mesh(new THREE.BoxGeometry(i%6?.03:.06, i%6?.16:.34, .02), varcoMat2); t.position.set(Math.cos(a)*5.25, Math.sin(a)*5.25, 0); t.rotation.z = a + Math.PI/2; tacche.add(t); }
+for (let i = 0; i < 90; i++){
+  const a = i/90*Math.PI*2, t = new THREE.Mesh(new THREE.BoxGeometry(.12, i%6 ? .5 : 1.1, .05), varcoMat2);
+  t.position.set(Math.cos(a)*16.2, Math.sin(a)*16.2, 0); t.rotation.z = a + Math.PI/2; tacche.add(t);
+}
 
-/* polvere sospesa */
-const NP = 1400, pp = new Float32Array(NP*3);
-for (let i=0;i<NP;i++){ pp[i*3] = rnd(-22,22); pp[i*3+1] = rnd(-1,14); pp[i*3+2] = rnd(-20,14); }
-const polvGeo = new THREE.BufferGeometry(); polvGeo.setAttribute("position", new THREE.BufferAttribute(pp,3));
-const polvere = new THREE.Points(polvGeo, new THREE.PointsMaterial({ color:0x9a96b8, size:.035, transparent:true, opacity:.7, blending:THREE.AdditiveBlending, depthWrite:false }));
-scene.add(polvere);
+/* ---------- paesaggio ---------- */
+const rocciaMat = solido(0x1b1a22, { roughness:.9 });
+const rocce = [];
+for (let i = 0; i < 80; i++){
+  const a = rnd(0, Math.PI*2), r = rnd(25, 70);
+  const x = Math.sin(a)*r, z = -4 + Math.cos(a)*r;
+  if (Math.abs(x) < 6 && z > 2) continue;
+  const s = rnd(.6, 2.6);
+  const ro = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), rocciaMat);
+  ro.position.set(x, s*.35, z); ro.scale.y = rnd(.5, 1.2); ro.rotation.set(rnd(0,3), rnd(0,3), rnd(0,3));
+  ro.castShadow = r < 40; scene.add(ro);
+  rocce.push({ x, z, r:s*.9 });
+  if (rnd() < .45){
+    const col = MONDI[Math.floor(rnd(0, N))].colore;
+    const cr = new THREE.Mesh(new THREE.OctahedronGeometry(rnd(.25, .6), 0), luce(col, 1.8));
+    cr.scale.y = rnd(2, 3.2); cr.position.set(x + rnd(-1.5,1.5), cr.scale.y*.3, z + rnd(-1.5,1.5)); cr.rotation.z = rnd(-.3,.3);
+    scene.add(cr);
+  }
+}
+const isole = [];
+for (let i = 0; i < 7; i++){
+  if (i === 3) continue;   // al centro c'è il grande anello
+  const a = -1.6 + i * .53, r = rnd(70, 95);
+  const isola = new THREE.Group(); isola.position.set(Math.sin(a)*r, rnd(10, 24), -10 - Math.cos(a)*r*.9);
+  const sotto = new THREE.Mesh(new THREE.ConeGeometry(rnd(4, 8), rnd(6, 12), 7), solido(0x15141b));
+  sotto.rotation.x = Math.PI; sotto.position.y = -sotto.geometry.parameters.height/2; isola.add(sotto);
+  const sopra = new THREE.Mesh(new THREE.CylinderGeometry(sotto.geometry.parameters.radius*1.02, sotto.geometry.parameters.radius, .6, 7), solido(0x22202b));
+  isola.add(sopra);
+  const cr = new THREE.Mesh(new THREE.OctahedronGeometry(.9, 0), luce(MONDI[i % N].colore, 2)); cr.scale.y = 2.6; cr.position.y = 2.4; isola.add(cr);
+  isola.userData = { y0:isola.position.y, f:rnd(0, 6) };
+  scene.add(isola); isole.push(isola);
+}
+/* polvere luminosa */
+const NP = 900, pp = new Float32Array(NP*3);
+for (let i = 0; i < NP; i++){ pp[i*3] = rnd(-40, 40); pp[i*3+1] = rnd(0, 14); pp[i*3+2] = rnd(-45, 25); }
+const polvGeo = new THREE.BufferGeometry(); polvGeo.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+scene.add(new THREE.Points(polvGeo, new THREE.PointsMaterial({ color:0xa8a4d8, size:.07, transparent:true, opacity:.8, blending:THREE.AdditiveBlending, depthWrite:false })));
+
+/* ---------- il personaggio ---------- */
+const pg = new THREE.Group(); scene.add(pg);
+const corpo = new THREE.Group(); pg.add(corpo);
+let mixer = null, azioni = {}, attuale = null, unaVolta = null;
+function suona(nome, t = .25){
+  const a = azioni[nome]; if (!a || a === attuale) return;
+  a.reset().setEffectiveWeight(1).fadeIn(t).play();
+  if (attuale) attuale.fadeOut(t);
+  attuale = a;
+}
+function gesto(nome){
+  const a = azioni[nome]; if (!a) return;
+  unaVolta = nome; attuale = null;
+  for (const k in azioni) if (azioni[k] !== a) azioni[k].fadeOut(.15);
+  a.reset().setEffectiveWeight(1).fadeIn(.15).play();
+}
+function pgRiserva(){
+  const g = new THREE.Group();
+  const c = new THREE.Mesh(new THREE.CapsuleGeometry(.38, .9, 6, 16), solido(0x2a2a38, { flatShading:false, metalness:.4 })); c.position.y = .85; c.castShadow = true; g.add(c);
+  const v = new THREE.Mesh(new THREE.BoxGeometry(.5, .12, .1), luce(TEAL, 3)); v.position.set(0, 1.25, .33); g.add(v);
+  return g;
+}
+let caricato = false;
+new GLTFLoader().load("modelli/robot.glb", gltf => {
+  const m = gltf.scene;
+  const box = new THREE.Box3().setFromObject(m);
+  m.scale.setScalar(1.85 / (box.max.y - box.min.y));
+  m.traverse(o => { if (o.isMesh){ o.castShadow = true; } });
+  corpo.add(m);
+  mixer = new THREE.AnimationMixer(m);
+  gltf.animations.forEach(c => azioni[c.name] = mixer.clipAction(c));
+  ["Jump","Wave","Yes"].forEach(n => { const a = azioni[n]; if (a){ a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } });
+  mixer.addEventListener("finished", () => { unaVolta = null; attuale = null; });
+  caricato = true; avvio();
+}, undefined, () => { corpo.add(pgRiserva()); caricato = true; avvio(); });
+
+/* ---------- stato del gioco ---------- */
+const pos = new THREE.Vector3(), vel = new THREE.Vector3();
+let vy = 0, aTerra = true, yaw = Math.PI, camYaw = 0, camYawS = 0, camAlt = 3.3, camDist = 7.2;
+let scatto = true, comparsa = 1, entrando = null, bloccato = false;
+const tasti = {};
+const joy = { x:0, y:0, id:null };
+
+function respawn(p, verso){
+  pos.copy(p); vel.set(0,0,0); vy = 0;
+  yaw = verso; camYaw = camYawS = verso + Math.PI;
+  comparsa = 0; scatto = true; raggio.position.set(p.x, 7, p.z); raggioMat.uniforms.uA.value = 1;
+  gesto("Wave");
+}
+function davantiA(pi, d){
+  const p = portali[pi];
+  const punto = p.g.position.clone().addScaledVector(p.normale, d);
+  return { punto, versoPortale:Math.atan2(-p.normale.x, -p.normale.z), versoFuori:Math.atan2(p.normale.x, p.normale.z) };
+}
+
+let avviato = false;
+function avvio(){
+  if (avviato) return; avviato = true;
+  // tornando indietro da un gioco si riappare davanti al suo portale
+  let torna = null;
+  try { torna = sessionStorage.getItem("respawn-portale"); sessionStorage.removeItem("respawn-portale"); } catch {}
+  if (torna !== null && portali[+torna]){ const d = davantiA(+torna, 9.5); respawn(d.punto, d.versoFuori); }
+  else respawn(SPAWN, Math.PI);
+  dispatchEvent(new Event("varco:pronto"));
+}
+setTimeout(() => { if (!caricato){ corpo.add(pgRiserva()); caricato = true; avvio(); } }, 9000);
+
+/* ---------- comandi ---------- */
+const nelMondo = () => mondo.getBoundingClientRect().bottom > innerHeight * .45;
+const TASTI_GIOCO = ["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft","ShiftRight","KeyE"];
+addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (!nelMondo()) return;
+  if (TASTI_GIOCO.includes(e.code)) e.preventDefault();
+  if (e.code === "Escape" && entrando && entrando.fase === "dentro") esci();
+  tasti[e.code] = true;
+  if (e.code === "KeyE" && vicino >= 0 && !entrando) entra(vicino);
+  avviaVideo();
+});
+addEventListener("keyup", e => { tasti[e.code] = false; });
+addEventListener("blur", () => { for (const k in tasti) tasti[k] = false; });
+
+let trascina = null;
+canvas.addEventListener("pointerdown", e => {
+  if (e.pointerType === "touch") return;
+  trascina = { x:e.clientX, y:e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.classList.add("drag"); avviaVideo();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!trascina) return;
+  camYaw -= (e.clientX - trascina.x) * .006;
+  camAlt = THREE.MathUtils.clamp(camAlt + (e.clientY - trascina.y) * .015, 1.6, 7);
+  trascina.x = e.clientX; trascina.y = e.clientY;
+});
+const fineTrascina = () => { trascina = null; canvas.classList.remove("drag"); };
+canvas.addEventListener("pointerup", fineTrascina);
+canvas.addEventListener("pointercancel", fineTrascina);
+
+// tocco: joystick a sinistra, trascinare a destra gira la visuale
+const joyEl = document.getElementById("joy"), joyBase = document.getElementById("joy-base"), joyPomo = document.getElementById("joy-pomo");
+joyEl.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0]; joy.id = t.identifier;
+  const r = joyEl.getBoundingClientRect();
+  joyBase.style.left = (t.clientX - r.left) + "px"; joyBase.style.top = (t.clientY - r.top) + "px";
+  joy.cx = t.clientX; joy.cy = t.clientY; joyEl.classList.add("attivo"); avviaVideo(); e.preventDefault();
+}, { passive:false });
+joyEl.addEventListener("touchmove", e => {
+  for (const t of e.changedTouches) if (t.identifier === joy.id){
+    let dx = t.clientX - joy.cx, dy = t.clientY - joy.cy; const l = Math.hypot(dx, dy), max = 50;
+    if (l > max){ dx *= max/l; dy *= max/l; }
+    joy.x = dx/max; joy.y = dy/max;
+    joyPomo.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+  e.preventDefault();
+}, { passive:false });
+const fineJoy = e => { for (const t of e.changedTouches) if (t.identifier === joy.id){ joy.id = null; joy.x = joy.y = 0; joyPomo.style.transform = ""; joyEl.classList.remove("attivo"); } };
+joyEl.addEventListener("touchend", fineJoy); joyEl.addEventListener("touchcancel", fineJoy);
+let giroTocco = null;
+canvas.addEventListener("touchstart", e => { const t = e.changedTouches[0]; giroTocco = { id:t.identifier, x:t.clientX, y:t.clientY }; avviaVideo(); }, { passive:true });
+canvas.addEventListener("touchmove", e => {
+  for (const t of e.changedTouches) if (giroTocco && t.identifier === giroTocco.id){
+    camYaw -= (t.clientX - giroTocco.x) * .008;
+    camAlt = THREE.MathUtils.clamp(camAlt + (t.clientY - giroTocco.y) * .02, 1.6, 7);
+    giroTocco.x = t.clientX; giroTocco.y = t.clientY;
+  }
+}, { passive:true });
+canvas.addEventListener("touchend", () => giroTocco = null);
+document.getElementById("salta").addEventListener("touchstart", e => { salta(); e.preventDefault(); }, { passive:false });
+document.getElementById("salta").addEventListener("click", salta);
+
+function salta(){ if (aTerra && !bloccato){ vy = 7.2; aTerra = false; gesto("Jump"); } }
+
+let videoAvviati = false;
+function avviaVideo(){
+  if (videoAvviati) return;
+  Promise.all(video.map(v => v.play())).then(() => videoAvviati = true).catch(() => {});
+}
+avviaVideo();
+
+/* ---------- ingresso nei portali ---------- */
+const flash = document.getElementById("flash"), entrataEl = document.getElementById("entrata");
+const eVai = document.getElementById("e-vai"), eTorna = document.getElementById("e-torna");
+let timerVai = null;
+function entra(i){
+  if (entrando) return;
+  const m = MONDI[i];
+  entrando = { i, fase:"tuffo", t:0 };
+  bloccato = true;
+  mondo.style.setProperty("--c", m.colore);
+  flash.classList.add("on");
+  setTimeout(() => mostraDentro(i), 600);
+}
+function mostraDentro(i){
+  const m = MONDI[i];
+  entrando.fase = "dentro";
+  document.getElementById("e-sopra").textContent = `Mondo ${pad(i+1)} · ${FASI[m.fase]}`;
+  document.getElementById("e-nome").textContent = m.nome;
+  const arrivo = document.getElementById("e-arrivo");
+  clearInterval(timerVai);
+  if (m.anteprima){
+    eVai.hidden = false; eVai.href = m.anteprima;
+    eVai.onclick = () => { clearInterval(timerVai); try { sessionStorage.setItem("respawn-portale", i); } catch {} };
+    eTorna.textContent = "Resta nella sala";
+    let n = 3;
+    document.getElementById("e-testo").textContent = `Stai entrando nell'anteprima di ${m.nome}. Il gioco è ancora in costruzione: quello che vedi può cambiare.`;
+    arrivo.textContent = `Ingresso tra ${n}…`;
+    timerVai = setInterval(() => {
+      n--; arrivo.textContent = n > 0 ? `Ingresso tra ${n}…` : "Ingresso…";
+      if (n <= 0){ clearInterval(timerVai); try { sessionStorage.setItem("respawn-portale", i); } catch {} location.href = m.anteprima; }
+    }, 1000);
+  } else {
+    eVai.hidden = true;
+    eTorna.textContent = "Torna nella sala";
+    document.getElementById("e-testo").textContent = m.clip
+      ? `${m.desc} Questo portale non si apre ancora: il mondo è in costruzione.`
+      : "Dall'altra parte non c'è ancora niente. Il prossimo gioco nascerà qui.";
+    arrivo.textContent = `In arrivo: ${m.prossimo}`;
+  }
+  entrataEl.classList.add("on");
+  flash.classList.remove("on");
+  eTorna.focus({ preventScroll:true });
+}
+function esci(){
+  if (!entrando) return;
+  clearInterval(timerVai);
+  const i = entrando.i;
+  entrataEl.classList.remove("on");
+  const d = davantiA(i, 9.5);
+  respawn(d.punto, d.versoFuori);
+  setTimeout(() => { entrando = null; bloccato = false; }, 400);
+  canvas.focus({ preventScroll:true });
+}
+eTorna.addEventListener("click", esci);
+addEventListener("pageshow", e => { if (e.persisted && entrando){ flash.classList.remove("on"); esci(); } });
+addEventListener("sala:vai", e => {
+  if (entrando){ clearInterval(timerVai); entrataEl.classList.remove("on"); entrando = null; bloccato = false; }
+  const d = davantiA(e.detail, 7.5);
+  respawn(d.punto, d.versoPortale);
+});
+
+/* ---------- carta del portale vicino ---------- */
+const cartaEl = document.getElementById("carta");
+let vicino = -1;
+function mostraCarta(i){
+  if (i === vicino) return;
+  vicino = i;
+  if (i < 0){ cartaEl.classList.remove("on"); return; }
+  const m = MONDI[i];
+  cartaEl.style.setProperty("--c", m.colore);
+  document.getElementById("c-num").textContent = `Mondo ${pad(i+1)}`;
+  document.getElementById("c-fase").textContent = FASI[m.fase];
+  document.getElementById("c-nome").textContent = m.nome;
+  document.getElementById("c-gen").textContent = m.genere + (m.nomeNota ? ` · ${m.nomeNota}` : "");
+  document.getElementById("c-desc").textContent = m.desc;
+  document.getElementById("c-azione").textContent = m.anteprima ? "Attraversa il portale per giocare l'anteprima" : "Attraversa il portale · in costruzione";
+  cartaEl.classList.add("on");
+  document.documentElement.style.setProperty("--acc", m.colore);
+}
+document.getElementById("c-entra").addEventListener("click", () => { if (vicino >= 0) entra(vicino); });
+
+/* ---------- minimappa ---------- */
+const mm = document.getElementById("minimappa"), mg = mm.getContext("2d");
+function disegnaMappa(){
+  const W = mm.width, S = W / 62, cx = W/2, cy = W/2;
+  const X = x => cx + (x - pos.x) * S, Z = z => cy + (z - pos.z) * S;
+  mg.clearRect(0, 0, W, W);
+  mg.save();
+  mg.beginPath(); mg.arc(cx, cy, W/2, 0, Math.PI*2); mg.clip();
+  mg.strokeStyle = "rgba(46,230,168,.35)"; mg.lineWidth = 8 * S / 3;
+  mg.beginPath(); mg.moveTo(X(0), Z(16)); mg.lineTo(X(0), Z(-1)); mg.stroke();
+  mg.strokeStyle = "rgba(150,150,230,.25)"; mg.lineWidth = 2;
+  mg.beginPath(); mg.arc(X(PIAZZA.x), Z(PIAZZA.z), 8.5*S, 0, Math.PI*2); mg.stroke();
+  mg.strokeStyle = TEAL; mg.lineWidth = 2;
+  mg.beginPath(); mg.arc(X(SPAWN.x), Z(SPAWN.z), 2.6*S, 0, Math.PI*2); mg.stroke();
+  portali.forEach(p => {
+    const x = X(p.g.position.x), z = Z(p.g.position.z);
+    mg.save(); mg.translate(x, z); mg.rotate(-p.g.rotation.y);
+    mg.fillStyle = p.m.colore; mg.shadowColor = p.m.colore; mg.shadowBlur = 12;
+    mg.fillRect(-LARGH/2*S, -.4*S, LARGH*S, .8*S);
+    mg.restore();
+  });
+  mg.translate(cx, cy); mg.rotate(-yaw + Math.PI);
+  mg.fillStyle = "#fff"; mg.beginPath(); mg.moveTo(0, -11); mg.lineTo(8, 8); mg.lineTo(0, 4); mg.lineTo(-8, 8); mg.closePath(); mg.fill();
+  mg.restore();
+}
 
 /* ---------- post-produzione ---------- */
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1,1), .62, .45, .32);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .55, .45, .62);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-/* ---------- dimensioni ---------- */
 function ridimensiona(){
-  const w = sala.clientWidth, h = sala.clientHeight, asp = w/h;
+  const w = mondo.clientWidth, h = mondo.clientHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h);
   bloom.resolution.set(w/2, h/2);
-  camera.aspect = asp;
-  const lontano = asp < 1 ? 15 + (1-asp)*14 : 15;
-  camera.userData.base = new THREE.Vector3(0, 3.3, lontano);
-  // sposta il centro della scena a destra, lontano dal pannello di sinistra
-  const spost = w > 860 ? Math.min(w*.17, 300) : 0;
-  if (spost) camera.setViewOffset(w, h, -spost, 0, w, h); else camera.clearViewOffset();
+  camera.aspect = w/h; camera.fov = w/h < 1 ? 64 : 52;
   camera.updateProjectionMatrix();
+  camDist = w/h < 1 ? 8.5 : 7.2;
 }
 addEventListener("resize", ridimensiona); ridimensiona();
 
-/* ---------- interazione ---------- */
-let rot = 0, rotMira = 0, trascina = null, vel = 0;
-const mouse = new THREE.Vector2(9,9), parallasse = new THREE.Vector2();
-const ray = new THREE.Raycaster();
-const prese = portali.map(p => p.presa);
-const etich = document.getElementById("etichetta3d");
-let hoverI = -1;
-const proiez = new THREE.Vector3();
-
-function indiceVicino(r){ return Math.round(-r / PASSO); }
-function vaiA(iContinuo){ rotMira = -iContinuo*PASSO; }
-function vaiAIndice(i){
-  // sceglie il giro più corto
-  const cur = indiceVicino(rotMira), n = MONDI.length;
-  let d = ((i - cur) % n + n) % n; if (d > n/2) d -= n;
-  vaiA(cur + d);
-}
-addEventListener("varco:vai", e => vaiAIndice(e.detail));
-
-function puntato(e){
-  const r = canvas.getBoundingClientRect();
-  mouse.set((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1);
-  ray.setFromCamera(mouse, camera);
-  const hit = ray.intersectObjects(prese, false)[0];
-  return hit ? hit.object.userData.i : -1;
-}
-canvas.addEventListener("pointerdown", e => {
-  trascina = { x:e.clientX, y:e.clientY, rot, t:performance.now(), mosso:false, ultX:e.clientX };
-  canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener("pointermove", e => {
-  const r = canvas.getBoundingClientRect();
-  parallasse.set((e.clientX-r.left)/r.width - .5, (e.clientY-r.top)/r.height - .5);
-  if (trascina){
-    const dx = e.clientX - trascina.x;
-    if (Math.abs(dx) > 6) { trascina.mosso = true; canvas.classList.add("drag"); }
-    if (trascina.mosso){
-      rot = trascina.rot + dx * .006; rotMira = rot;
-      vel = (e.clientX - trascina.ultX) * .006; trascina.ultX = e.clientX;
-    }
-  } else {
-    const i = puntato(e);
-    portali.forEach((p,k) => p.hover = k === i);
-    canvas.classList.toggle("punta", i >= 0);
-    if (i !== hoverI){
-      hoverI = i;
-      if (i >= 0){
-        const m = MONDI[i];
-        etich.style.setProperty("--c", m.colore);
-        etich.querySelector("b").textContent = m.nome;
-        etich.querySelector("span").textContent = i === VARCO.attivo ? "Apri la scheda" : FASI[m.fase];
-      }
-      etich.classList.toggle("on", i >= 0);
-    }
-  }
-});
-function rilascia(e){
-  if (!trascina) return;
-  canvas.classList.remove("drag");
-  if (!trascina.mosso){
-    const i = puntato(e);
-    if (i >= 0){
-      if (i === VARCO.attivo) VARCO.apriScheda(i);
-      else { vaiAIndice(i); }
-    }
-  } else {
-    vaiA(indiceVicino(rot + vel*6));
-  }
-  trascina = null;
-}
-canvas.addEventListener("pointerup", rilascia);
-canvas.addEventListener("pointercancel", () => { trascina = null; canvas.classList.remove("drag"); });
-canvas.addEventListener("pointerleave", () => { parallasse.set(0,0); portali.forEach(p => p.hover = false); hoverI = -1; etich.classList.remove("on"); });
-
-/* ---------- copertine delle schede, fotografate dai portali ---------- */
-function copertine(){
-  try {
-    const W = 640, H = 440;
-    const r2 = new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
-    r2.setSize(W, H); r2.toneMapping = THREE.ACESFilmicToneMapping; r2.setClearColor(0x000000, 0);
-    MONDI.forEach(m => {
-      const s = new THREE.Scene();
-      s.add(new THREE.HemisphereLight(0x8890ff, 0x100c08, .8));
-      const d = new THREE.DirectionalLight(0xfff1dd, 2); d.position.set(3,6,5); s.add(d);
-      const pl = new THREE.PointLight(C(m.colore), 12, 6, 1.6); pl.position.set(0,.5,1.8); s.add(pl);
-      const f = FORME[m.forma](m); s.add(f.g); f.agg(1.7);
-      const cam = new THREE.PerspectiveCamera(34, W/H, .1, 50); cam.position.set(0, 1.0, 4.6); cam.lookAt(0, -.15, 0);
-      r2.render(s, cam);
-      VARCO.mettiImmagine(m.id, r2.domElement.toDataURL("image/png"));
-      s.traverse(o => { o.geometry?.dispose(); });
-    });
-    r2.dispose(); r2.forceContextLoss();
-  } catch (e) { /* restano le lettere */ }
-}
-(window.requestIdleCallback || setTimeout)(copertine);
-
 /* ---------- ciclo ---------- */
 let visibile = true;
-new IntersectionObserver(([e]) => { visibile = e.isIntersecting; }, { threshold:0 }).observe(sala);
+new IntersectionObserver(([e]) => { visibile = e.isIntersecting; video.forEach(v => visibile && videoAvviati ? v.play().catch(()=>{}) : v.pause()); }).observe(mondo);
 const orologio = new THREE.Clock();
-const accento = C(MONDI[0].colore), tmp = new THREE.Color();
-const guarda = new THREE.Vector3(0, 1.0, 0);
-let attivoScena = 0, t = 0;
+const tmp = new THREE.Vector3(), loc = new THREE.Vector3(), guarda = new THREE.Vector3();
+const accento = C(TEAL);
+let t = 0;
+const lerpAng = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI*2) + Math.PI*2) % (Math.PI*2) - Math.PI; return a + d*k; };
+
+function aggiorna(dt){
+  // ingresso del movimento
+  let ix = 0, iz = 0;
+  if (!bloccato){
+    ix = (tasti.KeyD || tasti.ArrowRight ? 1 : 0) - (tasti.KeyA || tasti.ArrowLeft ? 1 : 0) + joy.x;
+    iz = (tasti.KeyW || tasti.ArrowUp ? 1 : 0) - (tasti.KeyS || tasti.ArrowDown ? 1 : 0) - joy.y;
+    if (tasti.Space){ salta(); tasti.Space = false; }
+  }
+  let l = Math.hypot(ix, iz); if (l > 1){ ix /= l; iz /= l; l = 1; }
+  const corre = tasti.ShiftLeft || tasti.ShiftRight || Math.hypot(joy.x, joy.y) > .9;
+  const fx = -Math.sin(camYawS), fz = -Math.cos(camYawS), rx = Math.cos(camYawS), rz = -Math.sin(camYawS);
+  const dx = fx*iz + rx*ix, dz = fz*iz + rz*ix;
+  const vMax = (corre ? 7.6 : 3.9) * l;
+  const k = 1 - Math.exp(-(l > .05 ? 9 : 12) * dt);
+  vel.x += (dx*vMax - vel.x) * k; vel.z += (dz*vMax - vel.z) * k;
+  pos.x += vel.x * dt; pos.z += vel.z * dt;
+  vy -= 22 * dt; pos.y += vy * dt;
+  if (pos.y <= 0){ pos.y = 0; vy = 0; aTerra = true; }
+
+  // collisioni: pilastri dei portali, rocce, confine
+  portali.forEach(p => {
+    p.g.worldToLocal(loc.copy(pos));
+    for (const s of [-1,1]){
+      const ddx = loc.x - s*p.pilX, ddz = loc.z, d = Math.hypot(ddx, ddz), r = .75;
+      if (d < r && d > 0){ loc.x = s*p.pilX + ddx/d*r; loc.z = ddz/d*r; pos.copy(p.g.localToWorld(loc.clone())); }
+    }
+  });
+  for (const r of rocce){ const ddx = pos.x - r.x, ddz = pos.z - r.z, d = Math.hypot(ddx, ddz), m = r.r + .4; if (d < m && d > 0){ pos.x = r.x + ddx/d*m; pos.z = r.z + ddz/d*m; } }
+  { const ddx = pos.x, ddz = pos.z + 4, d = Math.hypot(ddx, ddz), m = 48; if (d > m){ pos.x = ddx/d*m; pos.z = -4 + ddz/d*m; } }
+
+  // verso e animazioni
+  const vel2 = Math.hypot(vel.x, vel.z);
+  if (vel2 > .2) yaw = lerpAng(yaw, Math.atan2(vel.x, vel.z), 1 - Math.exp(-12*dt));
+  if (!unaVolta || (unaVolta === "Wave" && vel2 > .5)){
+    if (unaVolta === "Wave") unaVolta = null;
+    if (!aTerra) {}
+    else if (vel2 < .3) suona("Idle");
+    else if (vel2 < 5) { suona("Walking"); if (azioni.Walking) azioni.Walking.timeScale = Math.max(.6, vel2/3.6); }
+    else suona("Running");
+  }
+  if (mixer) mixer.update(dt);
+  pg.position.copy(pos); pg.rotation.y = yaw;
+
+  // comparsa (respawn)
+  if (comparsa < 1){
+    comparsa = Math.min(1, comparsa + dt*1.4);
+    const e = comparsa, s = 1 + 2.70158*Math.pow(e-1,3) + 1.70158*Math.pow(e-1,2);
+    corpo.scale.setScalar(Math.max(.001, s));
+    corpo.position.y = (1 - e) * 1.5;
+  }
+  raggioMat.uniforms.uA.value = Math.max(0, raggioMat.uniforms.uA.value - dt*.7);
+
+  // portali: vicinanza e attraversamento
+  let migliore = -1, dMin = 1e9;
+  portali.forEach(p => {
+    p.g.worldToLocal(loc.copy(pos));
+    const davanti = loc.z > 0 && loc.z < 9 && Math.abs(loc.x) < 5.5;
+    const d = Math.hypot(loc.x, loc.z);
+    if (davanti && d < dMin){ dMin = d; migliore = p.i; }
+    p.vicino += ((davanti ? 1 : 0) - p.vicino) * (1 - Math.exp(-5*dt));
+    if (!entrando && p.prima > .25 && loc.z <= .25 && loc.z > -1 && Math.abs(loc.x) < LARGH/2 - .3 && pos.y < 2) entra(p.i);
+    p.prima = loc.z;
+    p.mat.uniforms.uT.value = t; p.mat.uniforms.uOn.value = .35 + .65*p.vicino;
+    p.gemma.rotation.y = t*1.2; p.gemma.position.y = BASE_Y + ALT + 1.15 + Math.sin(t*2 + p.i)*.08;
+    p.rune.children.forEach(r => { const f = r.userData.f + t*.5; r.position.set(Math.cos(f)*(LARGH/2 + .2), Math.sin(f)*(ALT/2 + .2), 0); r.rotation.y = t*3; });
+  });
+  if (!entrando) mostraCarta(migliore);
+  accento.lerp(C(migliore >= 0 ? MONDI[migliore].colore : TEAL), 1 - Math.exp(-3*dt));
+  if (migliore < 0 && !entrando) document.documentElement.style.setProperty("--acc", TEAL);
+  varcoMat.color.copy(accento).multiplyScalar(2); varcoMat2.color.copy(accento);
+  cieloMat.uniforms.uC.value.copy(accento);
+  varco.rotation.z = t*.03; tacche.rotation.z = -t*.02;
+
+  isole.forEach(s => s.position.y = s.userData.y0 + Math.sin(t*.4 + s.userData.f)*.6);
+  for (let i = 0; i < NP; i++){ pp[i*3+1] += dt*.18; if (pp[i*3+1] > 14) pp[i*3+1] = 0; }
+  polvGeo.attributes.position.needsUpdate = true;
+  terrenoMat.uniforms.uT.value = t;
+
+  // telecamera
+  camYawS = lerpAng(camYawS, camYaw, 1 - Math.exp(-8*dt));
+  let dist = camDist, alt = camAlt;
+  if (entrando){ const p = portali[entrando.i]; tmp.copy(p.g.position).setY(BASE_Y + ALT/2); camera.position.lerp(tmp, 1 - Math.exp(-2.5*dt)); camera.lookAt(tmp.addScaledVector(p.normale, -3)); }
+  else {
+    tmp.set(pos.x + Math.sin(camYawS)*dist, pos.y*.5 + alt, pos.z + Math.cos(camYawS)*dist);
+    if (scatto){ camera.position.copy(tmp); scatto = false; } else camera.position.lerp(tmp, 1 - Math.exp(-7*dt));
+    guarda.set(pos.x - Math.sin(camYawS)*3.5, pos.y*.6 + 1.9, pos.z - Math.cos(camYawS)*3.5);
+    camera.lookAt(guarda);
+  }
+  sole.position.set(pos.x + 6, 14, pos.z + 5); sole.target.position.copy(pos);
+}
 
 function ciclo(){
   requestAnimationFrame(ciclo);
   const dt = Math.min(orologio.getDelta(), .05);
-  if (!visibile || document.hidden) return;
-  t += dt * lento;
-
-  if (!trascina){ rot += (rotMira - rot) * (1 - Math.pow(.0025, dt)); }
-  giostra.rotation.y = rot;
-
-  const ia = ((indiceVicino(rot) % MONDI.length) + MONDI.length) % MONDI.length;
-  if (ia !== attivoScena){ attivoScena = ia; if (VARCO.attivo !== ia) VARCO.vai(ia, true); }
-
-  accento.lerp(portali[attivoScena].colore, 1 - Math.pow(.02, dt));
-  pavMat.uniforms.uC.value.copy(accento); pavMat.uniforms.uT.value = t;
-  varcoMat.color.copy(accento).multiplyScalar(2.2); varcoMat2.color.copy(accento).multiplyScalar(1.4);
-  luceAcc.color.copy(accento);
-  v1.rotation.z = t*.05; tacche.rotation.z = -t*.03;
-
-  portali.forEach(p => {
-    const rel = p.ang + rot;
-    const fronte = (Math.cos(rel) + 1) / 2;          // 1 davanti, 0 dietro
-    const f = Math.pow(fronte, 3);
-    p.sopra += ((p.hover ? 1 : 0) - p.sopra) * (1 - Math.pow(.001, dt));
-    const s = .7 + .3*f + p.sopra*.06;
-    p.p.scale.setScalar(s);
-    p.forma.g.position.y = 1.55 + Math.sin(t*1.3 + p.ang*3)*.1 + p.sopra*.15;
-    p.forma.agg(t * (.35 + .65*f));
-    p.anelloMat.color.copy(p.colore).multiplyScalar(.4 + 2.6*f + p.sopra*1.5);
-    p.fm.uniforms.uA.value = .02 + .16*f + p.sopra*.1;
-  });
-  const davanti = portali[attivoScena].p;
-  davanti.getWorldPosition(luceAcc.position); luceAcc.position.y += 2.4; luceAcc.position.z += 1.5;
-
-  // polvere
-  for (let i=0;i<NP;i++){ pp[i*3+1] += dt*.12*lento; if (pp[i*3+1] > 14) pp[i*3+1] = -1; }
-  polvGeo.attributes.position.needsUpdate = true;
-  polvere.rotation.y = t*.01;
-
-  // camera con parallasse
-  const b = camera.userData.base;
-  camera.position.x += (b.x + parallasse.x*1.6 - camera.position.x) * .05;
-  camera.position.y += (b.y - parallasse.y*.9 - camera.position.y) * .05;
-  camera.position.z = b.z;
-  camera.lookAt(guarda);
-
-  // etichetta sopra il portale puntato
-  if (hoverI >= 0){
-    portali[hoverI].forma.g.getWorldPosition(proiez); proiez.y += 1.25;
-    proiez.project(camera);
-    const mezza = etich.offsetWidth/2 + 12, W = sala.clientWidth;
-    etich.style.left = Math.min(W - mezza, Math.max(mezza, (proiez.x + 1) / 2 * W)) + "px";
-    const txt = hoverI === VARCO.attivo ? "Apri la scheda" : FASI[MONDI[hoverI].fase];
-    const sp = etich.querySelector("span"); if (sp.textContent !== txt) sp.textContent = txt;
-    etich.style.top = ((1 - proiez.y) / 2 * sala.clientHeight) + "px";
-  }
-
+  if (!visibile || document.hidden || !avviato) return;
+  t += dt;
+  aggiorna(dt);
+  disegnaMappa();
   composer.render();
-  if (!avviato){ avviato = true; dispatchEvent(new Event("varco:pronto")); }
 }
-let avviato = false;
 ciclo();
 </script>
 </body>
