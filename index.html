@@ -126,6 +126,15 @@ body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opa
 .btn.vuoto{border:1px solid var(--line);background:rgba(255,255,255,.04)}
 .btn.vuoto:hover{background:rgba(255,255,255,.09)}
 .btn[hidden]{display:none}
+.pw-dlg{margin:auto;max-width:min(380px,calc(100vw - 32px));padding:26px 24px 22px;border:1px solid var(--line);border-radius:18px;background:#0d0c15;color:var(--ink);text-align:center;box-shadow:0 30px 80px -20px #000}
+.pw-dlg::backdrop{background:rgba(4,4,8,.72);backdrop-filter:blur(4px)}
+.pw-dlg h3{font-size:1.4rem;font-weight:800;margin:6px 0 8px}
+.pw-dlg p{color:#d3cedb;font-size:.92rem;line-height:1.5;margin:0 0 14px}
+.pw-dlg .mono{color:var(--c,var(--acc))}
+.pw-dlg input{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:1.1rem;text-align:center;letter-spacing:.3em}
+.pw-dlg input:focus{outline:2px solid var(--c,var(--acc));outline-offset:2px}
+.pw-dlg .errore{min-height:1.3em;margin:8px 0 4px;color:#ff6b7d;font-size:.85rem}
+.pw-dlg .bottoni{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .no-webgl #scena,.no-webgl .hud,.no-webgl .joy,.no-webgl .salta{display:none}
 .no-webgl .avviso3d{display:grid}
 .avviso3d{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:30px;color:var(--muted)}
@@ -352,6 +361,19 @@ footer small a{text-decoration:underline}
       </div>
     </div>
   </div>
+  <dialog class="pw-dlg" id="pw-dlg" aria-labelledby="pw-nome">
+    <form method="dialog" id="pw-form">
+      <span class="mono">Download riservato</span>
+      <h3 id="pw-nome"></h3>
+      <p id="pw-testo"></p>
+      <input type="password" id="pw-in" autocomplete="off" inputmode="numeric" aria-label="Password" placeholder="Password">
+      <p class="errore" id="pw-err" role="alert"></p>
+      <div class="bottoni">
+        <button class="btn pieno" id="pw-ok" value="ok">Scarica ↓</button>
+        <button class="btn vuoto" value="annulla" formnovalidate>Annulla</button>
+      </div>
+    </form>
+  </dialog>
   <div class="avviso3d">Il tuo browser non riesce a mostrare il mondo 3D.<br>Scorri in basso per l'elenco dei mondi.</div>
 </section>
 
@@ -394,10 +416,33 @@ footer small a{text-decoration:underline}
    fase: 0 Idea · 1 Prototipo · 2 Sviluppo · 3 Beta · 4 Uscita
    clip: video di partita mostrato nel portale (cartella anteprime/), oppure null
    anteprima: link alla versione giocabile (attraversando il portale si va lì), oppure null
+   scarica: link allo zip da scaricare (chiede la password, vedi SCARICA_PW_SHA256), oppure assente
    ===================================================================== */
 /* Solo i primi MAX_PORTALI giochi hanno un portale nella sala; tutti gli altri si trovano
    nel Nexus al centro della piazza, che porta all'elenco completo qui sotto. */
 const MAX_PORTALI = 6;
+/* Password dei download ("scarica"): qui c'è solo la sua impronta SHA-256.
+   Per cambiarla: in PowerShell  -join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes("nuova")) | % { $_.ToString("x2") })
+   È un lucchetto leggero: chi conosce il link dello zip lo scarica lo stesso. */
+const SCARICA_PW_SHA256 = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+async function sha256hex(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
+}
+function chiediScarica(m){
+  const dlg = document.getElementById("pw-dlg"), inp = document.getElementById("pw-in"), err = document.getElementById("pw-err");
+  dlg.style.setProperty("--c", m.colore);
+  document.getElementById("pw-nome").textContent = m.nome + " per PC";
+  document.getElementById("pw-testo").textContent = "Inserisci la password per scaricare la versione di prova per Windows.";
+  inp.value = ""; err.textContent = "";
+  dlg.showModal(); inp.focus();
+  document.getElementById("pw-form").onsubmit = async e => {
+    if (e.submitter && e.submitter.value === "annulla") return;
+    e.preventDefault();
+    if (await sha256hex(inp.value.trim()) === SCARICA_PW_SHA256){ dlg.close(); location.href = m.scarica; }
+    else { err.textContent = "Password sbagliata."; inp.select(); }
+  };
+}
 const FASI = ["Idea","Prototipo","Sviluppo","Beta","Uscita"];
 const MONDI = [
   { id:"spiriti", nome:"Spiriti Elementali", colore:"#2ee6a8", fase:1, clip:"anteprime/spiriti.mp4",
@@ -425,6 +470,12 @@ const MONDI = [
     desc:"Gloo è una gelatina cosmica che aspira le creature corrotte, ne assorbe il potere e cambia forma per risolvere enigmi e battere i Warden.",
     prossimo:"Nuovi mondi sulla mappa galattica.",
     etichette:["pixel art","cambia forma","4 boss"], anteprima:"giochi/gloo/" },
+  { id:"nighttouge", nome:"NightTouge", colore:"#ff3d8b", fase:2, clip:"anteprime/nighttouge.mp4",
+    genere:"Drift · guida 3D in montagna", motore:"Godot 4", piattaforme:["PC"],
+    desc:"Derapate sul Passo dei Cedri, una strada di montagna giapponese tra paesi, cedri e luci della sera. Garage, nitro, giorno e notte; auto e mappe nuove si aggiungono con le mod.",
+    prossimo:"Nuove auto e nuovi passi di montagna.",
+    etichette:["drift","giorno e notte","controller"], anteprima:null,
+    scarica:"https://github.com/Mala1909/respawn-sito/releases/download/nighttouge-v0.1/NightTouge-Windows.zip" },
   { id:"prossimo", nome:"Prossimo mondo", colore:"#9a8cff", fase:0, clip:null,
     genere:"Ancora da immaginare", motore:"—", piattaforme:[],
     desc:"Questo portale è ancora spento. Il prossimo gioco nascerà qui.",
@@ -479,7 +530,9 @@ const DIARIO = [
         <div class="azioni">
           ${m.anteprima
             ? `<a class="gioca" href="${m.anteprima}" aria-label="Gioca a ${m.nome}">Gioca <span aria-hidden="true">↗</span></a>`
-            : `<span class="cantiere-tag mono">In costruzione</span>`}
+            : m.scarica
+              ? `<button type="button" class="gioca scarica" aria-label="Scarica ${m.nome} per PC">Scarica per PC <span aria-hidden="true">↓</span></button>`
+              : `<span class="cantiere-tag mono">In costruzione</span>`}
           <button type="button" class="apri">${i < MAX_PORTALI ? "Vai al portale" : "Vai al Nexus"} <span aria-hidden="true">→</span></button>
         </div>
       </div>`;
@@ -489,6 +542,8 @@ const DIARIO = [
       e.stopPropagation();   // apre il gioco, non riporta nella sala
       try { if (i < MAX_PORTALI) sessionStorage.setItem("respawn-portale", i); else sessionStorage.removeItem("respawn-portale"); } catch {}
     });
+    const scarica = s.querySelector(".scarica");
+    if (scarica) scarica.addEventListener("click", e => { e.stopPropagation(); chiediScarica(m); });
     griglia.appendChild(s);
   });
   // i video delle schede partono solo quando si vedono
@@ -1265,6 +1320,7 @@ function mostraDentro(i){
   document.getElementById("e-nome").textContent = m.nome;
   const arrivo = document.getElementById("e-arrivo");
   clearInterval(timerVai);
+  eVai.textContent = "Entra ora ↗";
   if (m.anteprima){
     eVai.hidden = false; eVai.href = m.anteprima;
     eVai.onclick = () => { clearInterval(timerVai); try { sessionStorage.setItem("respawn-portale", i); } catch {} };
@@ -1276,6 +1332,12 @@ function mostraDentro(i){
       n--; arrivo.textContent = n > 0 ? `Ingresso tra ${n}…` : "Ingresso…";
       if (n <= 0){ clearInterval(timerVai); try { sessionStorage.setItem("respawn-portale", i); } catch {} location.href = m.anteprima; }
     }, 1000);
+  } else if (m.scarica){
+    eVai.hidden = false; eVai.removeAttribute("href"); eVai.textContent = "Scarica per PC ↓";
+    eVai.onclick = e => { e.preventDefault(); chiediScarica(m); };
+    eTorna.textContent = "Torna nella sala";
+    document.getElementById("e-testo").textContent = `${m.desc} Si gioca su PC Windows: scarica la versione di prova (serve la password).`;
+    arrivo.textContent = `In arrivo: ${m.prossimo}`;
   } else {
     eVai.hidden = true;
     eTorna.textContent = "Torna nella sala";
@@ -1342,7 +1404,7 @@ function mostraCarta(i){
   document.getElementById("c-nome").textContent = m.nome;
   document.getElementById("c-gen").textContent = m.genere + (m.nomeNota ? ` · ${m.nomeNota}` : "");
   document.getElementById("c-desc").textContent = m.desc;
-  document.getElementById("c-azione").textContent = m.anteprima ? "Attraversa il portale per giocare l'anteprima" : "Attraversa il portale · in costruzione";
+  document.getElementById("c-azione").textContent = m.anteprima ? "Attraversa il portale per giocare l'anteprima" : m.scarica ? "Attraversa il portale per scaricarlo su PC" : "Attraversa il portale · in costruzione";
   cartaEl.classList.add("on");
   document.documentElement.style.setProperty("--acc", m.colore);
 }
