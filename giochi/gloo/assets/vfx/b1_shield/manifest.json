@@ -1,0 +1,173 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Iron Bark - Shield Break",
+ "fps": 14,
+ "frame_ms": 71,
+ "frames": 20,
+ "loop": false,
+ "canvas": {
+  "w": 347,
+  "h": 235
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 177,
+  "y": 115
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 330,
+    "h": 233
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -165,
+    "y": -115
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 302,
+    "h": 150
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -151,
+    "y": -105
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 330,
+    "h": 233
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -165,
+    "y": -115
+   }
+  },
+  {
+   "name": "part-hex_shatter",
+   "title": "the hex shatter part",
+   "role": "impact",
+   "part": "hex_shatter",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 16,
+   "frame": {
+    "w": 330,
+    "h": 218
+   },
+   "sheets": [
+    {
+     "file": "part-hex_shatter.png",
+     "first_frame": 0,
+     "frames": 16,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -165,
+    "y": -107
+   }
+  },
+  {
+   "name": "part-debris_burst",
+   "title": "the debris burst part",
+   "role": "impact",
+   "part": "debris_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 5,
+   "frames": 13,
+   "frame": {
+    "w": 87,
+    "h": 70
+   },
+   "sheets": [
+    {
+     "file": "part-debris_burst.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -34,
+    "y": -64
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 12,
+   "frames": 6,
+   "frame": {
+    "w": 302,
+    "h": 233
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -151,
+    "y": -115
+   }
+  }
+ ]
+}

@@ -35,10 +35,67 @@
   /* ==========================================================
      PLAYER — GLOO
      ========================================================== */
+  /* Sprite PixelLab delle forme (assets/gloo/<forma>.png, caricati da BootScene
+     come 'pl_<forma>'). Se ci sono sostituiscono il Gloo disegnato a codice:
+     una sola immagine con braccia e gambe già dentro (gli arti del pupazzo
+     restano vuoti), piedi a y 70 e centro a x 36 come prima. */
+  let PL_SCENE = null;
+  const PL_BOX = {};
+  function plImage(key) {
+    if (!PL_SCENE || !PL_SCENE.textures.exists('pl_' + key)) return null;
+    return PL_SCENE.textures.get('pl_' + key).getSourceImage();
+  }
+  function plBox(key, img) {
+    if (PL_BOX[key]) return PL_BOX[key];
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) {
+      for (let x = 0; x < c.width; x++) {
+        if (d[(y * c.width + x) * 4 + 3] > 16) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return (PL_BOX[key] = { x0: 0, y0: 0, x1: img.width - 1, y1: img.height - 1 });
+    return (PL_BOX[key] = { x0, y0, x1, y1 });
+  }
+  function drawPL(ctx, key, img, puff) {
+    const b = plBox(key, img);
+    const w = b.x1 - b.x0 + 1;
+    const h = Math.min(71, b.y1 - b.y0 + 1);
+    const sy = b.y1 - h + 1;
+    const dx = Math.round(36 - w / 2);
+    const dy = 71 - h;
+    ctx.imageSmoothingEnabled = false;
+    if (!puff) {
+      ctx.drawImage(img, b.x0, sy, w, h, dx, dy, w, h);
+      return;
+    }
+    // petto gonfio (solo Jelly mentre aspira): la metà bassa si allarga
+    const cut = Math.round(h * 0.5);
+    ctx.drawImage(img, b.x0, sy, w, cut, dx, dy, w, cut);
+    const ww = Math.round(w * (1 + 0.08 * puff));
+    ctx.drawImage(img, b.x0, sy + cut, w, h - cut, Math.round(36 - ww / 2), dy + cut, ww, h - cut);
+  }
+
   // noLimbs: solo testa e busto, per il pupazzo animato (braccia e gambe a parte).
   function drawJelly(ctx, key, puff, blink, noLimbs) {
     puff = puff || 0;
     const p = JELLY_PAL[key] || JELLY_PAL.base;
+    const pl = plImage(key);
+    if (pl) {
+      U.radial(ctx, 36, 38, 36, p.glow, p.glow, 0.1);
+      drawPL(ctx, key, pl, puff);
+      return;
+    }
     const cx = 36;
     const headY = 21;
     const headRX = 14;
@@ -286,12 +343,14 @@
   // Pezzi del pupazzo: gamba (anca in alto) e braccio (spalla in alto), stesse
   // misure e colori del disegno intero, per poterli ruotare a parte.
   function drawJellyLeg(ctx, key) {
+    if (plImage(key)) return; // lo sprite PixelLab ha già le gambe
     const p = JELLY_PAL[key] || JELLY_PAL.base;
     drawJellyLimb(ctx, [[12, 2], [10, 9]], p, 4);
     drawJellyBlob(ctx, 7, 12, 4.5, 3, p, 0.22);
   }
 
   function drawJellyArm(ctx, key) {
+    if (plImage(key)) return; // lo sprite PixelLab ha già le braccia
     const p = JELLY_PAL[key] || JELLY_PAL.base;
     drawJellyLimb(ctx, [[14, 3], [9, 9], [4.5, 14]], p, 3);
     drawJellyBlob(ctx, 4.5, 15, 3.5, 3.5, p, 0.5);
@@ -4324,6 +4383,7 @@
      GENERA TUTTO
      ========================================================== */
   ART.generate = function (scene) {
+    PL_SCENE = scene;
     U.tex(scene, 'sky', 1280, 720, drawSky);
     U.tex(scene, 'city', 1280, 430, drawCity);
     U.tex(scene, 'towers', 1600, 540, drawTowers);

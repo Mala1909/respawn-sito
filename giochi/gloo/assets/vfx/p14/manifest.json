@@ -1,0 +1,266 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Gale - raffica di vento",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 28,
+ "loop": false,
+ "canvas": {
+  "w": 240,
+  "h": 112
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 28,
+  "y": 94
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 24,
+   "frame": {
+    "w": 194,
+    "h": 69
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 24,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": -60
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 28,
+   "frame": {
+    "w": 217,
+    "h": 69
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 28,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -24,
+    "y": -60
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 20,
+   "frame": {
+    "w": 154,
+    "h": 68
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": -59
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 23,
+   "frame": {
+    "w": 184,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 23,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 9,
+    "y": -60
+   }
+  },
+  {
+   "name": "part-dust_puff",
+   "title": "the dust puff part",
+   "role": "cast",
+   "part": "dust_puff",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 9,
+   "frame": {
+    "w": 33,
+    "h": 25
+   },
+   "sheets": [
+    {
+     "file": "part-dust_puff.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": -16
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "role": "projectile",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 23,
+   "frame": {
+    "w": 86,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 23,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -25,
+    "y": -60
+   },
+   "moves": [
+    {
+     "x": 0.08,
+     "y": -1.11
+    },
+    {
+     "x": 1.45,
+     "y": -1.48
+    },
+    {
+     "x": 4.38,
+     "y": -1.85
+    },
+    {
+     "x": 8.71,
+     "y": -2.22
+    },
+    {
+     "x": 14.26,
+     "y": -2.59
+    },
+    {
+     "x": 20.87,
+     "y": -2.96
+    },
+    {
+     "x": 28.37,
+     "y": -3.33
+    },
+    {
+     "x": 36.58,
+     "y": -3.7
+    },
+    {
+     "x": 45.35,
+     "y": -3.85
+    },
+    {
+     "x": 54.49,
+     "y": -3.11
+    },
+    {
+     "x": 63.84,
+     "y": -2.37
+    },
+    {
+     "x": 73.23,
+     "y": -1.63
+    },
+    {
+     "x": 82.48,
+     "y": -0.89
+    },
+    {
+     "x": 91.44,
+     "y": -0.15
+    },
+    {
+     "x": 99.93,
+     "y": 0.59
+    },
+    {
+     "x": 107.78,
+     "y": 1.33
+    },
+    {
+     "x": 114.82,
+     "y": 1.95
+    },
+    {
+     "x": 120.88,
+     "y": 1.46
+    },
+    {
+     "x": 125.79,
+     "y": 0.96
+    },
+    {
+     "x": 129.39,
+     "y": 0.47
+    },
+    {
+     "x": 131.5,
+     "y": -0.02
+    },
+    {
+     "x": 132,
+     "y": -0.52
+    },
+    {
+     "x": 132,
+     "y": -1.01
+    }
+   ]
+  }
+ ]
+}

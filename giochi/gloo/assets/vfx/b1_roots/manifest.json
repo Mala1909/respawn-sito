@@ -1,0 +1,146 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Iron Bark - Roots",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 22,
+ "loop": false,
+ "canvas": {
+  "w": 180,
+  "h": 107
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 90,
+  "y": 76
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 21,
+   "frame": {
+    "w": 174,
+    "h": 99
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 21,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -87,
+    "y": -73
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 21,
+   "frame": {
+    "w": 136,
+    "h": 99
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 21,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -68,
+    "y": -73
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 19,
+   "frame": {
+    "w": 174,
+    "h": 71
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 19,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -87,
+    "y": -62
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 10,
+   "frame": {
+    "w": 136,
+    "h": 32
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -68,
+    "y": -16
+   }
+  },
+  {
+   "name": "part-earth_spike",
+   "title": "the earth spike part",
+   "role": "impact",
+   "part": "earth_spike",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 9,
+   "frames": 12,
+   "frame": {
+    "w": 174,
+    "h": 99
+   },
+   "sheets": [
+    {
+     "file": "part-earth_spike.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -87,
+    "y": -73
+   }
+  }
+ ]
+}

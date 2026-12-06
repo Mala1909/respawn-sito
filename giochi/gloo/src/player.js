@@ -549,10 +549,13 @@
         this.glow.setAlpha((this.dead ? 0 : 0.26) + this.inflate * 0.14 + this.chestPuff * 0.1);
       }
       if (this.look) this.look.update();
+      // scudo PixelLab (p13): sparisce quando lo scudo finisce
+      const ab = this.abilities;
+      if (ab.shieldSprites && (this.dead || this.shieldTime <= 0)) ab.shieldFxStop();
       if (this.shieldAura) {
         this.shieldAura.setPosition(this.x, this.y + 2);
         this.shieldAura.setAlpha(
-          this.dead || this.shieldTime <= 0 ? 0 : 0.24 + Math.sin(this.scene.time.now * 0.012) * 0.08
+          this.dead || this.shieldTime <= 0 || ab.shieldSprites ? 0 : 0.24 + Math.sin(this.scene.time.now * 0.012) * 0.08
         );
         this.shieldAura.setScale(1.08 + Math.sin(this.scene.time.now * 0.01) * 0.06);
       }
@@ -627,8 +630,11 @@
       if (this.shieldTime > 0) {
         this.shieldTime = 0;
         this.invuln = Math.max(this.invuln, 0.8);
-        this.scene.ringFX(this.x, this.y, 90, 0xb8ff9f, 420);
-        this.scene.sparkleBurst(this.x, this.y, 0xd8ffc8, 18);
+        // la cupola PixelLab respinge il colpo; senza, anello e scintille
+        if (!this.abilities.shieldFxBlock(srcX)) {
+          this.scene.ringFX(this.x, this.y, 90, 0xb8ff9f, 420);
+          this.scene.sparkleBurst(this.x, this.y, 0xd8ffc8, 18);
+        }
         G.Audio.sfx('checkpoint');
         G.bus.emit('toast', { title: 'SHIELD BLOCK', sub: 'Aegis absorbed the hit', color: '#b8ff9f' });
         return;

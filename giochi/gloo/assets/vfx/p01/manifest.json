@@ -1,0 +1,208 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Spike-Bug - scatto cristallo",
+ "fps": 14,
+ "frame_ms": 71,
+ "frames": 12,
+ "loop": false,
+ "canvas": {
+  "w": 137,
+  "h": 77
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 31,
+  "y": 63
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 10,
+   "frame": {
+    "w": 124,
+    "h": 63
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -22,
+    "y": -52
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 12,
+   "frame": {
+    "w": 131,
+    "h": 71
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -28,
+    "y": -60
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 10,
+   "frame": {
+    "w": 124,
+    "h": 63
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -22,
+    "y": -52
+   }
+  },
+  {
+   "name": "part-dust_kick",
+   "title": "the dust kick part",
+   "role": "cast",
+   "part": "dust_kick",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 5,
+   "frame": {
+    "w": 45,
+    "h": 21
+   },
+   "sheets": [
+    {
+     "file": "part-dust_kick.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -22,
+    "y": -10
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "role": "projectile",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 8,
+   "frame": {
+    "w": 16,
+    "h": 47
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -31,
+    "y": -52
+   },
+   "moves": [
+    {
+     "x": 19.7,
+     "y": 0
+    },
+    {
+     "x": 49.24,
+     "y": 0
+    },
+    {
+     "x": 68.93,
+     "y": 0
+    },
+    {
+     "x": 78.77,
+     "y": 0
+    },
+    {
+     "x": 80,
+     "y": 0
+    },
+    {
+     "x": 80,
+     "y": 0
+    },
+    {
+     "x": 80,
+     "y": 0
+    },
+    {
+     "x": 80,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "part-skid",
+   "title": "the dust kick part",
+   "role": "impact",
+   "part": "dust_kick",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 5,
+   "frames": 4,
+   "frame": {
+    "w": 43,
+    "h": 21
+   },
+   "sheets": [
+    {
+     "file": "part-skid.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": 59,
+    "y": -10
+   }
+  }
+ ]
+}

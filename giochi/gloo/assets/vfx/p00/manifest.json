@@ -1,0 +1,119 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Base - risucchio",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 24,
+ "loop": false,
+ "canvas": {
+  "w": 160,
+  "h": 100
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 32,
+  "y": 86
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 22,
+   "frame": {
+    "w": 105,
+    "h": 81
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 22,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 10,
+    "y": -82
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 24,
+   "frame": {
+    "w": 131,
+    "h": 82
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 24,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -16,
+    "y": -82
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 20,
+   "frame": {
+    "w": 92,
+    "h": 74
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 23,
+    "y": -75
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 22,
+   "frame": {
+    "w": 100,
+    "h": 80
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 22,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 10,
+    "y": -82
+   }
+  }
+ ]
+}

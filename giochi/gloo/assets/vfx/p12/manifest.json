@@ -1,0 +1,171 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Mine - mina di prossimita",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 36,
+ "loop": false,
+ "canvas": {
+  "w": 117,
+  "h": 80
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 19,
+  "y": 63
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 35,
+   "frame": {
+    "w": 89,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 35,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": 6,
+    "y": -39
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 36,
+   "frame": {
+    "w": 111,
+    "h": 74
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 36,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -16,
+    "y": -60
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 21,
+   "frames": 14,
+   "frame": {
+    "w": 50,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 45,
+    "y": -39
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 22,
+   "frame": {
+    "w": 79,
+    "h": 40
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 22,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 6,
+    "y": -39
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 22,
+   "frame": {
+    "w": 79,
+    "h": 40
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 22,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 6,
+    "y": -39
+   }
+  },
+  {
+   "name": "part-cartoon_boom",
+   "title": "the cartoon boom part",
+   "role": "impact",
+   "part": "cartoon_boom",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 21,
+   "frames": 14,
+   "frame": {
+    "w": 50,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "part-cartoon_boom.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 45,
+    "y": -39
+   }
+  }
+ ]
+}

@@ -1,0 +1,304 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Tempest - lama di tempesta",
+ "fps": 16,
+ "frame_ms": 63,
+ "frames": 14,
+ "loop": false,
+ "canvas": {
+  "w": 185,
+  "h": 80
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 44,
+  "y": 70
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 13,
+   "frame": {
+    "w": 179,
+    "h": 74
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -41,
+    "y": -67
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 14,
+   "frame": {
+    "w": 179,
+    "h": 74
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -41,
+    "y": -67
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 9,
+   "frame": {
+    "w": 164,
+    "h": 74
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -41,
+    "y": -67
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 12,
+   "frame": {
+    "w": 148,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -10,
+    "y": -54
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 4,
+   "frame": {
+    "w": 83,
+    "h": 74
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -41,
+    "y": -67
+   }
+  },
+  {
+   "name": "part-wave_slash",
+   "title": "the wave slash part",
+   "role": "projectile",
+   "part": "wave_slash",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 9,
+   "frame": {
+    "w": 102,
+    "h": 49
+   },
+   "sheets": [
+    {
+     "file": "part-wave_slash.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -3,
+    "y": -54
+   }
+  },
+  {
+   "name": "part-lightning_arcs",
+   "title": "the lightning arcs part, in place",
+   "role": "projectile",
+   "part": "lightning_arcs",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 6,
+   "frame": {
+    "w": 30,
+    "h": 35
+   },
+   "sheets": [
+    {
+     "file": "part-lightning_arcs.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": 10,
+    "y": -49
+   },
+   "moves": [
+    {
+     "x": 1.91,
+     "y": 0
+    },
+    {
+     "x": 15.53,
+     "y": 0
+    },
+    {
+     "x": 29.14,
+     "y": 0
+    },
+    {
+     "x": 42.76,
+     "y": 0
+    },
+    {
+     "x": 56.38,
+     "y": 0
+    },
+    {
+     "x": 70,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "part-wind_gusts",
+   "title": "the wind gusts part, in place",
+   "role": "projectile",
+   "part": "wind_gusts",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 6,
+   "frame": {
+    "w": 101,
+    "h": 51
+   },
+   "sheets": [
+    {
+     "file": "part-wind_gusts.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -23,
+    "y": -53
+   },
+   "moves": [
+    {
+     "x": 4.44,
+     "y": 0
+    },
+    {
+     "x": 15.56,
+     "y": 0
+    },
+    {
+     "x": 26.67,
+     "y": 0
+    },
+    {
+     "x": 37.78,
+     "y": 0
+    },
+    {
+     "x": 48.89,
+     "y": 0
+    },
+    {
+     "x": 60,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "part-zap_hit",
+   "title": "the zap hit part",
+   "role": "impact",
+   "part": "zap_hit",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 8,
+   "frames": 5,
+   "frame": {
+    "w": 61,
+    "h": 44
+   },
+   "sheets": [
+    {
+     "file": "part-zap_hit.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": 71,
+    "y": -47
+   }
+  }
+ ]
+}

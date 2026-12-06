@@ -1,0 +1,254 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Frost - onda gelida",
+ "fps": 14,
+ "frame_ms": 71,
+ "frames": 14,
+ "loop": false,
+ "canvas": {
+  "w": 150,
+  "h": 91
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 19,
+  "y": 63
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 13,
+   "frame": {
+    "w": 118,
+    "h": 66
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 10,
+    "y": -41
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 14,
+   "frame": {
+    "w": 144,
+    "h": 85
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -16,
+    "y": -60
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 11,
+   "frame": {
+    "w": 115,
+    "h": 47
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 13,
+    "y": -41
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 13,
+   "frame": {
+    "w": 114,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 10,
+    "y": -27
+   }
+  },
+  {
+   "name": "part-s1",
+   "title": "the ice spikes part",
+   "role": "projectile",
+   "part": "ice_spikes",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 7,
+   "frame": {
+    "w": 30,
+    "h": 27
+   },
+   "sheets": [
+    {
+     "file": "part-s1.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 10,
+    "y": -22
+   }
+  },
+  {
+   "name": "part-s2",
+   "title": "the ice spikes part",
+   "role": "projectile",
+   "part": "ice_spikes",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 7,
+   "frame": {
+    "w": 36,
+    "h": 34
+   },
+   "sheets": [
+    {
+     "file": "part-s2.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 34,
+    "y": -28
+   }
+  },
+  {
+   "name": "part-s3",
+   "title": "the ice spikes part",
+   "role": "projectile",
+   "part": "ice_spikes",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 7,
+   "frame": {
+    "w": 44,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "part-s3.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 52,
+    "y": -34
+   }
+  },
+  {
+   "name": "part-s4",
+   "title": "the ice spikes part",
+   "role": "projectile",
+   "part": "ice_spikes",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 8,
+   "frame": {
+    "w": 47,
+    "h": 50
+   },
+   "sheets": [
+    {
+     "file": "part-s4.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 81,
+    "y": -41
+   }
+  },
+  {
+   "name": "part-ice_shatter",
+   "title": "the ice shatter part",
+   "role": "impact",
+   "part": "ice_shatter",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 10,
+   "frames": 4,
+   "frame": {
+    "w": 37,
+    "h": 48
+   },
+   "sheets": [
+    {
+     "file": "part-ice_shatter.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": 81,
+    "y": -23
+   }
+  }
+ ]
+}

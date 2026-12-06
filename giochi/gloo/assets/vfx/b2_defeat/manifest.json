@@ -1,0 +1,94 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Prism Warden - Defeat",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 32,
+ "loop": false,
+ "canvas": {
+  "w": 260,
+  "h": 190
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 130,
+  "y": 95
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 32,
+   "frame": {
+    "w": 174,
+    "h": 119
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 32,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -82,
+    "y": -27
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 10,
+   "frames": 8,
+   "frame": {
+    "w": 99,
+    "h": 114
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -48,
+    "y": -27
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 32,
+   "frame": {
+    "w": 174,
+    "h": 94
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 32,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -82,
+    "y": -2
+   }
+  }
+ ]
+}

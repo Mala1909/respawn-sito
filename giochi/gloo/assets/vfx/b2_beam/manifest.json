@@ -1,0 +1,173 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Prism Warden - Beam",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 24,
+ "loop": false,
+ "canvas": {
+  "w": 170,
+  "h": 300
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 53,
+  "y": 167
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 23,
+   "frame": {
+    "w": 166,
+    "h": 300
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 23,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -51,
+    "y": -167
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 21,
+   "frame": {
+    "w": 166,
+    "h": 299
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 21,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -51,
+    "y": -167
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 12,
+   "frames": 11,
+   "frame": {
+    "w": 67,
+    "h": 300
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": -167
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 19,
+   "frame": {
+    "w": 166,
+    "h": 299
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 19,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -51,
+    "y": -167
+   }
+  },
+  {
+   "name": "part-sky_beam",
+   "title": "the sky beam part",
+   "role": "impact",
+   "part": "sky_beam",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 12,
+   "frames": 11,
+   "frame": {
+    "w": 66,
+    "h": 291
+   },
+   "sheets": [
+    {
+     "file": "part-sky_beam.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 0,
+    "y": -167
+   }
+  },
+  {
+   "name": "part-ice_shatter",
+   "title": "the ice shatter part",
+   "role": "impact",
+   "part": "ice_shatter",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 12,
+   "frames": 10,
+   "frame": {
+    "w": 54,
+    "h": 39
+   },
+   "sheets": [
+    {
+     "file": "part-ice_shatter.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -1,
+    "y": 94
+   }
+  }
+ ]
+}

@@ -1,0 +1,216 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Meteor - meteora",
+ "fps": 14,
+ "frame_ms": 71,
+ "frames": 18,
+ "loop": false,
+ "canvas": {
+  "w": 173,
+  "h": 151
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 24,
+  "y": 128
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 17,
+   "frame": {
+    "w": 126,
+    "h": 145
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 17,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 20,
+    "y": -125
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 167,
+    "h": 145
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -21,
+    "y": -125
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 17,
+   "frame": {
+    "w": 126,
+    "h": 145
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 17,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 20,
+    "y": -125
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 17,
+   "frame": {
+    "w": 89,
+    "h": 123
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 17,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 43,
+    "y": -110
+   }
+  },
+  {
+   "name": "part-meteor_strike",
+   "title": "the meteor strike part, in place",
+   "role": "impact",
+   "part": "meteor_strike",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 17,
+   "frame": {
+    "w": 129,
+    "h": 148
+   },
+   "sheets": [
+    {
+     "file": "part-meteor_strike.png",
+     "first_frame": 0,
+     "frames": 17,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 20,
+    "y": -128
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -1.08,
+     "y": 1.9
+    },
+    {
+     "x": -4.33,
+     "y": 7.61
+    },
+    {
+     "x": -9.73,
+     "y": 17.13
+    },
+    {
+     "x": -17.3,
+     "y": 30.45
+    },
+    {
+     "x": -27.03,
+     "y": 47.58
+    },
+    {
+     "x": -38.93,
+     "y": 68.51
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    }
+   ]
+  }
+ ]
+}

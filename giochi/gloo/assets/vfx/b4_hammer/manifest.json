@@ -1,0 +1,281 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Forge Tyrant - hammerSlam",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 22,
+ "loop": false,
+ "canvas": {
+  "w": 174,
+  "h": 217
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 86,
+  "y": 154
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 22,
+   "frame": {
+    "w": 168,
+    "h": 211
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 22,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -83,
+    "y": -151
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 21,
+   "frame": {
+    "w": 168,
+    "h": 95
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 21,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -83,
+    "y": -70
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 20,
+   "frame": {
+    "w": 165,
+    "h": 211
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -81,
+    "y": -151
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 166,
+    "h": 115
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -82,
+    "y": -70
+   }
+  },
+  {
+   "name": "part-heavy_slash",
+   "title": "the heavy slash part",
+   "role": "impact",
+   "part": "heavy_slash",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 8,
+   "frames": 10,
+   "frame": {
+    "w": 113,
+    "h": 170
+   },
+   "sheets": [
+    {
+     "file": "part-heavy_slash.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -62,
+    "y": -151
+   }
+  },
+  {
+   "name": "part-ground_cracks",
+   "title": "the ground cracks part",
+   "role": "impact",
+   "part": "ground_cracks",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 10,
+   "frames": 10,
+   "frame": {
+    "w": 168,
+    "h": 49
+   },
+   "sheets": [
+    {
+     "file": "part-ground_cracks.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -83,
+    "y": -24
+   }
+  },
+  {
+   "name": "part-cooling_sparks",
+   "title": "the cooling sparks part",
+   "role": "impact",
+   "part": "cooling_sparks",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 10,
+   "frames": 12,
+   "frame": {
+    "w": 114,
+    "h": 106
+   },
+   "sheets": [
+    {
+     "file": "part-cooling_sparks.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -68,
+    "y": -46
+   }
+  },
+  {
+   "name": "part-sparks_shower",
+   "title": "the sparks shower part",
+   "role": "impact",
+   "part": "sparks_shower",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 10,
+   "frames": 9,
+   "frame": {
+    "w": 76,
+    "h": 68
+   },
+   "sheets": [
+    {
+     "file": "part-sparks_shower.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -9,
+    "y": -39
+   }
+  },
+  {
+   "name": "part-debris_burst",
+   "title": "the debris burst part",
+   "role": "impact",
+   "part": "debris_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 10,
+   "frames": 11,
+   "frame": {
+    "w": 73,
+    "h": 58
+   },
+   "sheets": [
+    {
+     "file": "part-debris_burst.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -29,
+    "y": -29
+   }
+  },
+  {
+   "name": "part-slam_dust",
+   "title": "the slam dust part",
+   "role": "linger",
+   "part": "slam_dust",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 11,
+   "frames": 10,
+   "frame": {
+    "w": 105,
+    "h": 71
+   },
+   "sheets": [
+    {
+     "file": "part-slam_dust.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -55,
+    "y": -46
+   }
+  }
+ ]
+}

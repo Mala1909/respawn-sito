@@ -8,6 +8,115 @@
   const G = window.GLOO;
   const U = G.U;
 
+  // Distanza fra il centro di una clip "proiettile" e la testa
+  // (headX = x della testa rispetto all'ancora dell'effetto).
+  function headBack(code, clip, headX) {
+    const c = G.VFX_DATA && G.VFX_DATA[code] && G.VFX_DATA[code].clips[clip];
+    return c ? Math.round(headX - c.ox - c.w / 2) : 0;
+  }
+
+  /* ---- Effetti PixelLab (motore in src/vfx.js) ----
+     Se un effetto manca si torna agli effetti procedurali di prima. */
+  const FX = {
+    ok(code, clip) {
+      return !!(G.VFX && G.VFX.has(code, clip));
+    },
+    clip(code, clip) {
+      return G.VFX_DATA[code].clips[clip || 'whole'];
+    },
+    play(scene, code, clip, x, y, opts) {
+      return FX.ok(code, clip) ? G.VFX.play(scene, code, clip, x, y, opts) : null;
+    },
+    // Clip centrata in x con il bordo basso appoggiato a terra (gy).
+    atGround(scene, code, clip, x, gy, opts) {
+      if (!FX.ok(code, clip)) return null;
+      const s = (opts && opts.scale) || 1;
+      const h = FX.clip(code, clip).h;
+      return G.VFX.play(scene, code, clip, x, Math.round(gy - (h * s) / 2), Object.assign({ center: true }, opts));
+    },
+    // Come G.VFX.around (parte dietro sotto il bersaglio, davanti sopra), ma
+    // ogni parte parte col suo ritardo nell'effetto, calcolato alla velocità
+    // usata (opts.fps).
+    around(scene, code, target, opts) {
+      opts = opts || {};
+      const fps = opts.fps || (G.VFX_DATA[code] && G.VFX_DATA[code].fps) || 12;
+      const depth = target && target.depth != null ? target.depth : G.DEPTH.PLAYER;
+      const out = [];
+      ['behind', 'front'].forEach((c) => {
+        if (!FX.ok(code, c)) return;
+        out.push(G.VFX.play(scene, code, c, opts.x, opts.y, Object.assign({}, opts, {
+          delay: (opts.delay || 0) + (FX.clip(code, c).st * 1000) / fps,
+          depth: depth + (c === 'behind' ? -0.5 : 0.5)
+        })));
+      });
+      return out.filter(Boolean);
+    },
+    // Solo i fotogrammi da `from` a `to` (compresi) di una clip.
+    range(scene, code, clip, x, y, from, to, opts) {
+      opts = Object.assign({}, opts || {});
+      const delay = opts.delay || 0;
+      delete opts.delay;
+      if (delay > 0) {
+        scene.time.delayedCall(delay, () => FX.range(scene, code, clip, x, y, from, to, opts));
+        return null;
+      }
+      const spr = FX.play(scene, code, clip, x, y, opts);
+      if (!spr) return null;
+      if (from > 0) {
+        spr.play({
+          key: 'vfx:' + code + ':' + clip,
+          startFrame: from,
+          frameRate: opts.fps || G.VFX_DATA[code].fps
+        });
+      }
+      if (to != null) {
+        spr.on('animationupdate', (a, fr) => {
+          if (fr.index - 1 > to && spr.visible) {
+            spr.setVisible(false);
+            scene.time.delayedCall(0, () => spr.destroy());
+          }
+        });
+      }
+      return spr;
+    },
+    // Pezzo "projectile" in loop su un proiettile vero del boss: lo segue,
+    // si gira secondo la velocità e nasconde la vecchia texture.
+    // back = di quanto arretrare la clip perché la testa stia sul proiettile.
+    shot(scene, code, clip, s, opts) {
+      if (!s || !s.active || !FX.ok(code, clip)) return null;
+      opts = opts || {};
+      const spr = G.VFX.play(scene, code, clip, s.x, s.y, {
+        loop: true,
+        center: true,
+        noMoves: true,
+        depth: opts.depth != null ? opts.depth : s.depth,
+        scale: opts.scale || 1
+      });
+      if (!spr) return null;
+      s.setAlpha(0);
+      spr.setOrigin(0.5);
+      const back = opts.back || 0;
+      const upd = () => {
+        if (!spr.active) return;
+        if (!s.active) {
+          spr.destroy();
+          return;
+        }
+        const vx = s.body ? s.body.velocity.x : 0;
+        const vy = s.body ? s.body.velocity.y : 0;
+        const a = Math.atan2(vy, vx);
+        const left = vx < 0;
+        spr.setFlipX(left);
+        spr.setRotation(left ? a - Math.PI : a);
+        spr.setPosition(s.x - Math.cos(a) * back, s.y - Math.sin(a) * back);
+      };
+      scene.events.on('postupdate', upd);
+      spr.once('destroy', () => scene.events && scene.events.off('postupdate', upd));
+      upd();
+      return spr;
+    }
+  };
+
   G.EchoScene = class EchoScene extends G.WorldScene {
     constructor() {
       super('Echo');
@@ -333,13 +442,14 @@
       const count = this.phase === 3 ? 5 : this.phase === 2 ? 4 : 3;
       const sx = this.echo.sprite.x;
       const sy = this.echo.sprite.y - 160;
+      const orbClips = ['magic_orb', 'magic_orb2', 'magic_orb3'];
       for (let i = 0; i < count; i++) {
         const spread = (i - (count - 1) / 2) * 0.14;
         const dx = p.x - sx;
         const dy = p.y - 10 - sy;
         const d = Math.hypot(dx, dy) || 1;
         const speed = 245;
-        this.spawnEnemyProjectile({
+        const orb = this.spawnEnemyProjectile({
           texture: 'echo_orb',
           x: sx,
           y: sy,
@@ -351,7 +461,13 @@
           spin: 7,
           scale: 1.15
         });
+        // PixelLab b3_orbs: la sfera viola con la scia al posto della texture
+        const oc = orbClips[i % 3];
+        FX.shot(this, 'b3_orbs', oc, orb, { back: headBack('b3_orbs', oc, 13) });
       }
+      // carica e lampo alla partenza
+      FX.play(this, 'b3_orbs', 'charge_up', sx, sy, { depth: G.DEPTH.FX + 1, fps: 24 });
+      FX.play(this, 'b3_orbs', 'flash_burst', sx, sy, { flip: p.x < sx, depth: G.DEPTH.FX + 1 });
       G.Audio.sfx('spark');
       this.cameras.main.shake(90, 0.003);
     }
@@ -363,7 +479,7 @@
       const count = 12;
       for (let i = 0; i < count; i++) {
         const a = (i / count) * Math.PI * 2 + this.timeAcc * 0.4;
-        this.spawnEnemyProjectile({
+        const orb = this.spawnEnemyProjectile({
           texture: 'echo_orb',
           x: sx,
           y: sy,
@@ -375,8 +491,15 @@
           spin: 5,
           scale: 1.05
         });
+        // b3_radial ha le 12 sfere in un solo disegno: a ogni proiettile vero
+        // va la sfera singola di b3_orbs.
+        FX.shot(this, 'b3_orbs', 'magic_orb2', orb, { back: headBack('b3_orbs', 'magic_orb2', 13) });
       }
-      this.ringFX(sx, sy, 60, 0xff9ae6, 420);
+      // PixelLab b3_radial: nucleo e anello dell'esplosione (dal fotogramma 5,
+      // così l'anello si apre quando partono le sfere)
+      if (!FX.range(this, 'b3_radial', 'rest', sx, sy, 5, null, { depth: G.DEPTH.FX + 1 })) {
+        this.ringFX(sx, sy, 60, 0xff9ae6, 420);
+      }
       G.Audio.sfx('orb');
       this.cameras.main.shake(120, 0.004);
     }
@@ -386,8 +509,17 @@
       const p = this.player;
       if (!p || p.dead) return;
       this.pullTime = 0.7;
-      this.ringFX(this.echo.sprite.x, this.echo.sprite.y - 150, 170, 0x6ff3ff, 500);
-      this.sparkleBurst(this.echo.sprite.x, this.echo.sprite.y - 150, 0x6ff3ff, 18);
+      // PixelLab b3_pull: vortice intorno al boss (dietro e davanti)
+      if (FX.ok('b3_pull', 'front')) {
+        FX.around(this, 'b3_pull', this.echo.sprite, {
+          x: this.echo.sprite.x,
+          y: this.echo.sprite.y - 150,
+          fps: 18
+        });
+      } else {
+        this.ringFX(this.echo.sprite.x, this.echo.sprite.y - 150, 170, 0x6ff3ff, 500);
+        this.sparkleBurst(this.echo.sprite.x, this.echo.sprite.y - 150, 0x6ff3ff, 18);
+      }
       G.Audio.sfx('vacuum');
       this.cameras.main.shake(100, 0.003);
     }
@@ -403,7 +535,19 @@
       this.dashHit = false;
       this.teleporting = false;
       if (b.body) b.body.enable = false;
-      this.ringFX(from, this.echo.sprite.y - 120, 120, 0xff9ae6, 300);
+      // PixelLab b3_dash (scala 2): nell'effetto la scia va da 0 a +300 px
+      // (fotogrammi 5-12) e gli anelli d'arrivo sono a +300 (13-16).
+      // La scia parte dal punto di partenza, gli anelli dove il boss arriva.
+      const dashFx = FX.ok('b3_dash', 'whole');
+      const dir = tx < from ? -1 : 1;
+      const dashY = this.echo.sprite.y - 120;
+      if (dashFx) {
+        FX.range(this, 'b3_dash', 'whole', from, dashY, 5, 12, {
+          scale: 2, flip: dir < 0, depth: G.DEPTH.ENEMY + 0.5
+        });
+      } else {
+        this.ringFX(from, this.echo.sprite.y - 120, 120, 0xff9ae6, 300);
+      }
       G.Audio.sfx('dash');
       this.cameras.main.shake(220, 0.007);
       this.tweens.add({
@@ -425,7 +569,13 @@
             b.body.enable = true;
             b.body.reset(b.x, b.y);
           }
-          this.sparkleBurst(b.x, b.y - 120, 0xff9ae6, 20);
+          if (dashFx) {
+            FX.range(this, 'b3_dash', 'whole', b.x - dir * 600, b.y - 120, 13, null, {
+              scale: 2, flip: dir < 0, depth: G.DEPTH.ENEMY + 0.5
+            });
+          } else {
+            this.sparkleBurst(b.x, b.y - 120, 0xff9ae6, 20);
+          }
           this.cameras.main.shake(160, 0.005);
           this.time.delayedCall(700, () => {
             if (this.bossActive && this.phase >= 2 && !this.bossDead) this.orbVolley();
@@ -438,15 +588,25 @@
       if (!this.bossActive || this.bossDead) return;
       const b = this.echo.sprite;
       const gy = 19 * 32 - 10;
-      const warn = this.add.rectangle(b.x, gy, this.worldW, 26, 0xff9ae6, 0.16);
-      warn.setDepth(G.DEPTH.FX - 1);
-      warn.setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: warn, alpha: 0.42, duration: 260, yoyo: true, repeat: 1 });
+      // PixelLab b3_voidwave (scala 2): linea di preavviso a terra per 7
+      // fotogrammi (580 ms, il gioco colpisce a 560), poi l'onda.
+      const waveFx = FX.ok('b3_voidwave', 'behind');
+      let warn = null;
+      if (waveFx) {
+        FX.around(this, 'b3_voidwave', this.player, { x: b.x, y: 19 * 32, scale: 2 });
+      } else {
+        warn = this.add.rectangle(b.x, gy, this.worldW, 26, 0xff9ae6, 0.16);
+        warn.setDepth(G.DEPTH.FX - 1);
+        warn.setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({ targets: warn, alpha: 0.42, duration: 260, yoyo: true, repeat: 1 });
+      }
       this.time.delayedCall(560, () => {
-        warn.destroy();
+        if (warn) warn.destroy();
         if (this.bossDead || this.finished) return;
-        this.ringFX(b.x, gy, 300, 0xff9ae6, 500);
-        this.ringFX(b.x, gy, 170, 0x6ff3ff, 420);
+        if (!waveFx) {
+          this.ringFX(b.x, gy, 300, 0xff9ae6, 500);
+          this.ringFX(b.x, gy, 170, 0x6ff3ff, 420);
+        }
         G.Audio.sfx('pound');
         this.cameras.main.shake(260, 0.009);
         const p = this.player;
@@ -462,7 +622,14 @@
       const p = this.player;
       this.teleporting = true;
       if (b.body) b.body.enable = false;
-      this.sparkleBurst(b.x, b.y - 130, 0x6ff3ff, 18);
+      // PixelLab b3_teleport: il portale che si chiude (fotogrammi 0-6) dove
+      // il boss sparisce, quello che si apre (11-17) dove ricompare.
+      const tpFx = FX.ok('b3_teleport', 'whole');
+      if (tpFx) {
+        FX.range(this, 'b3_teleport', 'whole', b.x, b.y - 130, 0, 6, { fps: 24, depth: G.DEPTH.ENEMY + 0.5 });
+      } else {
+        this.sparkleBurst(b.x, b.y - 130, 0x6ff3ff, 18);
+      }
       this.tweens.add({
         targets: b,
         alpha: 0,
@@ -478,7 +645,11 @@
           b.y = this.echo.homeY;
           b.setScale(1);
           this.echo.homeX = nx;
-          this.sparkleBurst(b.x, b.y - 130, 0xff9ae6, 22);
+          if (tpFx) {
+            FX.range(this, 'b3_teleport', 'whole', b.x - 200, b.y - 130, 11, null, { depth: G.DEPTH.ENEMY + 0.5 });
+          } else {
+            this.sparkleBurst(b.x, b.y - 130, 0xff9ae6, 22);
+          }
           this.tweens.add({
             targets: b,
             alpha: 1,
@@ -630,9 +801,20 @@
       G.Audio.sfx('roar');
       this.cameras.main.shake(1700, 0.02);
       this.cameras.main.flash(520, 220, 250, 255);
+      // PixelLab b3_defeat: il nucleo collassa in un buco nero ed esplode.
+      const defeatFx = FX.ok('b3_defeat', 'front');
+      if (defeatFx) {
+        FX.around(this, 'b3_defeat', this.echo.sprite, {
+          x: this.echo.sprite.x,
+          y: this.echo.sprite.y - 150,
+          scale: 2
+        });
+      }
       for (let i = 0; i < 12; i++) {
         this.time.delayedCall(i * 130, () => {
           if (!this.echo) return;
+          this.cameras.main.shake(200, 0.008);
+          if (defeatFx) return;
           const x = this.echo.sprite.x + (Math.random() * 280 - 140);
           const y = this.echo.sprite.y - (Math.random() * 240 + 30);
           this.spawnBurst(x, y, 'spark', 20, {
@@ -642,7 +824,6 @@
             lifespan: 850,
             gravityY: 160
           });
-          this.cameras.main.shake(200, 0.008);
         });
       }
       this.tweens.add({

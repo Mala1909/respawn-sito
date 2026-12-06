@@ -1,0 +1,146 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Prism Warden - Pylon",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 28,
+ "loop": false,
+ "canvas": {
+  "w": 220,
+  "h": 200
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 83,
+  "y": 60
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 28,
+   "frame": {
+    "w": 146,
+    "h": 141
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 28,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -1
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 22,
+   "frame": {
+    "w": 146,
+    "h": 132
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 22,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -1
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 28,
+   "frame": {
+    "w": 117,
+    "h": 131
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 28,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -35,
+    "y": 9
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 27,
+   "frame": {
+    "w": 146,
+    "h": 141
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 27,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -1
+   }
+  },
+  {
+   "name": "part-ice_shatter",
+   "title": "the ice shatter part",
+   "role": "impact",
+   "part": "ice_shatter",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 15,
+   "frames": 13,
+   "frame": {
+    "w": 97,
+    "h": 122
+   },
+   "sheets": [
+    {
+     "file": "part-ice_shatter.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -25,
+    "y": 17
+   }
+  }
+ ]
+}

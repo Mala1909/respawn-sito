@@ -1,0 +1,360 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Iron Bark - Rock Rain",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 26,
+ "loop": false,
+ "canvas": {
+  "w": 336,
+  "h": 262
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 96,
+  "y": -33
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 25,
+   "frame": {
+    "w": 318,
+    "h": 245
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 25,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -93,
+    "y": 33
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 25,
+   "frame": {
+    "w": 318,
+    "h": 64
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 25,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -93,
+    "y": 198
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 9,
+   "frames": 16,
+   "frame": {
+    "w": 283,
+    "h": 245
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 16,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -66,
+    "y": 33
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "role": "projectile",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 19,
+   "frame": {
+    "w": 318,
+    "h": 229
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 19,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -93,
+    "y": 33
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 7.54
+    },
+    {
+     "x": 0,
+     "y": 30.15
+    },
+    {
+     "x": 0,
+     "y": 67.83
+    },
+    {
+     "x": 0,
+     "y": 120.6
+    },
+    {
+     "x": 0,
+     "y": 188.43
+    },
+    {
+     "x": 0,
+     "y": 228
+    },
+    {
+     "x": 0,
+     "y": 228
+    },
+    {
+     "x": 0,
+     "y": 228
+    },
+    {
+     "x": 0,
+     "y": 228
+    },
+    {
+     "x": 0,
+     "y": 228
+    },
+    {
+     "x": 0,
+     "y": 228
+    }
+   ]
+  },
+  {
+   "name": "part-slam_dust",
+   "title": "the slam dust part",
+   "role": "impact",
+   "part": "slam_dust",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 13,
+   "frames": 11,
+   "frame": {
+    "w": 67,
+    "h": 46
+   },
+   "sheets": [
+    {
+     "file": "part-slam_dust.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -79,
+    "y": 213
+   }
+  },
+  {
+   "name": "part-debris_burst",
+   "title": "the debris burst part",
+   "role": "impact",
+   "part": "debris_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 13,
+   "frames": 11,
+   "frame": {
+    "w": 56,
+    "h": 46
+   },
+   "sheets": [
+    {
+     "file": "part-debris_burst.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -66,
+    "y": 228
+   }
+  },
+  {
+   "name": "part-slam_dust3",
+   "title": "the slam dust part",
+   "role": "impact",
+   "part": "slam_dust",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 14,
+   "frames": 10,
+   "frame": {
+    "w": 65,
+    "h": 48
+   },
+   "sheets": [
+    {
+     "file": "part-slam_dust3.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 144,
+    "y": 213
+   }
+  },
+  {
+   "name": "part-debris_burst3",
+   "title": "the debris burst part",
+   "role": "impact",
+   "part": "debris_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 14,
+   "frames": 11,
+   "frame": {
+    "w": 69,
+    "h": 47
+   },
+   "sheets": [
+    {
+     "file": "part-debris_burst3.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 148,
+    "y": 227
+   }
+  },
+  {
+   "name": "part-slam_dust2",
+   "title": "the slam dust part",
+   "role": "impact",
+   "part": "slam_dust",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 15,
+   "frames": 10,
+   "frame": {
+    "w": 72,
+    "h": 60
+   },
+   "sheets": [
+    {
+     "file": "part-slam_dust2.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 32,
+    "y": 205
+   }
+  },
+  {
+   "name": "part-debris_burst2",
+   "title": "the debris burst part",
+   "role": "impact",
+   "part": "debris_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 15,
+   "frames": 10,
+   "frame": {
+    "w": 79,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "part-debris_burst2.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 30,
+    "y": 226
+   }
+  }
+ ]
+}

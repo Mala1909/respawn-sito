@@ -1,0 +1,406 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Forge Tyrant - meteorRain",
+ "fps": 16,
+ "frame_ms": 63,
+ "frames": 32,
+ "loop": false,
+ "canvas": {
+  "w": 254,
+  "h": 178
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 166,
+  "y": 146
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 31,
+   "frame": {
+    "w": 248,
+    "h": 173
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 31,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -163,
+    "y": -144
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 31,
+   "frame": {
+    "w": 248,
+    "h": 173
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 31,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -163,
+    "y": -144
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 27,
+   "frame": {
+    "w": 208,
+    "h": 150
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 27,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -139,
+    "y": -129
+   }
+  },
+  {
+   "name": "part-lock_on",
+   "title": "the lock on part",
+   "role": "cast",
+   "part": "lock_on",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 14,
+   "frame": {
+    "w": 86,
+    "h": 58
+   },
+   "sheets": [
+    {
+     "file": "part-lock_on.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -43,
+    "y": -29
+   }
+  },
+  {
+   "name": "part-meteor_strike",
+   "title": "the meteor strike part, in place",
+   "role": "impact",
+   "part": "meteor_strike",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 27,
+   "frame": {
+    "w": 151,
+    "h": 169
+   },
+   "sheets": [
+    {
+     "file": "part-meteor_strike.png",
+     "first_frame": 0,
+     "frames": 27,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -63,
+    "y": -146
+   },
+   "moves": [
+    {
+     "x": -6.24,
+     "y": 10.99
+    },
+    {
+     "x": -9.76,
+     "y": 17.17
+    },
+    {
+     "x": -14.05,
+     "y": 24.72
+    },
+    {
+     "x": -19.12,
+     "y": 33.65
+    },
+    {
+     "x": -24.97,
+     "y": 43.95
+    },
+    {
+     "x": -31.61,
+     "y": 55.63
+    },
+    {
+     "x": -39.02,
+     "y": 68.68
+    },
+    {
+     "x": -47.22,
+     "y": 83.1
+    },
+    {
+     "x": -56.19,
+     "y": 98.9
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    },
+    {
+     "x": -60,
+     "y": 105.6
+    }
+   ]
+  },
+  {
+   "name": "part-lock_on2",
+   "title": "the lock on part",
+   "role": "cast",
+   "part": "lock_on",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 5,
+   "frames": 14,
+   "frame": {
+    "w": 84,
+    "h": 58
+   },
+   "sheets": [
+    {
+     "file": "part-lock_on2.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -152,
+    "y": -29
+   }
+  },
+  {
+   "name": "part-meteor_strik2",
+   "title": "the meteor strike part, in place",
+   "role": "impact",
+   "part": "meteor_strike",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 8,
+   "frames": 23,
+   "frame": {
+    "w": 130,
+    "h": 155
+   },
+   "sheets": [
+    {
+     "file": "part-meteor_strik2.png",
+     "first_frame": 0,
+     "frames": 23,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -163,
+    "y": -134
+   },
+   "moves": [
+    {
+     "x": -20.81,
+     "y": 36.63
+    },
+    {
+     "x": -26.34,
+     "y": 46.36
+    },
+    {
+     "x": -32.52,
+     "y": 57.23
+    },
+    {
+     "x": -39.35,
+     "y": 69.25
+    },
+    {
+     "x": -46.83,
+     "y": 82.41
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    },
+    {
+     "x": -50,
+     "y": 88
+    }
+   ]
+  }
+ ]
+}

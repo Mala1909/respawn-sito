@@ -1,0 +1,304 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Forge Tyrant - defeat",
+ "fps": 10,
+ "frame_ms": 100,
+ "frames": 32,
+ "loop": false,
+ "canvas": {
+  "w": 224,
+  "h": 216
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 112,
+  "y": 172
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 32,
+   "frame": {
+    "w": 214,
+    "h": 202
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 32,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -105,
+    "y": -160
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 32,
+   "frame": {
+    "w": 214,
+    "h": 185
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 32,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -105,
+    "y": -160
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 29,
+   "frame": {
+    "w": 208,
+    "h": 158
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 29,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -99,
+    "y": -116
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "role": "projectile",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 32,
+   "frame": {
+    "w": 214,
+    "h": 202
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 32,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -105,
+    "y": -160
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 12.95,
+     "y": -35.38
+    },
+    {
+     "x": 25,
+     "y": -63.12
+    },
+    {
+     "x": 36.15,
+     "y": -83.22
+    },
+    {
+     "x": 46.4,
+     "y": -95.68
+    },
+    {
+     "x": 55.75,
+     "y": -100.5
+    },
+    {
+     "x": 64.2,
+     "y": -97.68
+    },
+    {
+     "x": 71.75,
+     "y": -87.22
+    },
+    {
+     "x": 78.4,
+     "y": -69.12
+    },
+    {
+     "x": 84.15,
+     "y": -43.38
+    },
+    {
+     "x": 89,
+     "y": -10
+    },
+    {
+     "x": 92.95,
+     "y": 31.02
+    },
+    {
+     "x": 96,
+     "y": 79.68
+    },
+    {
+     "x": 98.15,
+     "y": 135.98
+    },
+    {
+     "x": 99.4,
+     "y": 199.92
+    },
+    {
+     "x": 99.75,
+     "y": 271.5
+    },
+    {
+     "x": 99.2,
+     "y": 350.71
+    },
+    {
+     "x": 97.75,
+     "y": 437.57
+    },
+    {
+     "x": 95.4,
+     "y": 532.07
+    },
+    {
+     "x": 92.15,
+     "y": 634.21
+    },
+    {
+     "x": 88,
+     "y": 743.99
+    },
+    {
+     "x": 82.95,
+     "y": 861.41
+    },
+    {
+     "x": 77,
+     "y": 986.47
+    },
+    {
+     "x": 70.15,
+     "y": 1119.17
+    },
+    {
+     "x": 62.4,
+     "y": 1259.51
+    },
+    {
+     "x": 53.75,
+     "y": 1407.49
+    },
+    {
+     "x": 44.2,
+     "y": 1563.11
+    },
+    {
+     "x": 33.75,
+     "y": 1726.36
+    },
+    {
+     "x": 22.4,
+     "y": 1897.26
+    },
+    {
+     "x": 10.15,
+     "y": 2075.8
+    },
+    {
+     "x": -3,
+     "y": 2261.98
+    },
+    {
+     "x": -17.05,
+     "y": 2455.8
+    }
+   ]
+  },
+  {
+   "name": "part-cooling_sparks",
+   "title": "the cooling sparks part",
+   "role": "impact",
+   "part": "cooling_sparks",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 106,
+    "h": 98
+   },
+   "sheets": [
+    {
+     "file": "part-cooling_sparks.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -63,
+    "y": -57
+   }
+  },
+  {
+   "name": "part-fire_blast",
+   "title": "the fire blast part",
+   "role": "impact",
+   "part": "fire_blast",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 14,
+   "frame": {
+    "w": 111,
+    "h": 110
+   },
+   "sheets": [
+    {
+     "file": "part-fire_blast.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -55,
+    "y": -85
+   }
+  }
+ ]
+}

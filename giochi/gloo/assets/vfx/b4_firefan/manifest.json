@@ -1,0 +1,445 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Forge Tyrant - fireFan",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 12,
+ "loop": false,
+ "canvas": {
+  "w": 315,
+  "h": 168
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 64,
+  "y": 83
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 12,
+   "frame": {
+    "w": 309,
+    "h": 162
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -61,
+    "y": -80
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 8,
+   "frame": {
+    "w": 264,
+    "h": 152
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -61,
+    "y": -80
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 12,
+   "frame": {
+    "w": 302,
+    "h": 162
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 12,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -54,
+    "y": -80
+   }
+  },
+  {
+   "name": "part-charge_up",
+   "title": "the charge up part",
+   "role": "cast",
+   "part": "charge_up",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 4,
+   "frame": {
+    "w": 108,
+    "h": 109
+   },
+   "sheets": [
+    {
+     "file": "part-charge_up.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -54,
+    "y": -54
+   }
+  },
+  {
+   "name": "part-muzzle_flash",
+   "title": "the muzzle flash part",
+   "role": "cast",
+   "part": "muzzle_flash",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 3,
+   "frame": {
+    "w": 41,
+    "h": 19
+   },
+   "sheets": [
+    {
+     "file": "part-muzzle_flash.png",
+     "first_frame": 0,
+     "frames": 3,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": 9,
+    "y": -10
+   }
+  },
+  {
+   "name": "part-fire_bolt",
+   "title": "the fire bolt part, in place",
+   "role": "projectile",
+   "part": "fire_bolt",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 8,
+   "frame": {
+    "w": 78,
+    "h": 24
+   },
+   "sheets": [
+    {
+     "file": "part-fire_bolt.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -55,
+    "y": -12
+   },
+   "moves": [
+    {
+     "x": 13.48,
+     "y": -4.49
+    },
+    {
+     "x": 41.55,
+     "y": -13.85
+    },
+    {
+     "x": 69.63,
+     "y": -23.21
+    },
+    {
+     "x": 97.7,
+     "y": -32.57
+    },
+    {
+     "x": 125.78,
+     "y": -41.93
+    },
+    {
+     "x": 153.85,
+     "y": -51.28
+    },
+    {
+     "x": 181.93,
+     "y": -60.64
+    },
+    {
+     "x": 210,
+     "y": -70
+    }
+   ]
+  },
+  {
+   "name": "part-fire_bolt2",
+   "title": "the fire bolt part, in place",
+   "role": "projectile",
+   "part": "fire_bolt",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 8,
+   "frame": {
+    "w": 85,
+    "h": 25
+   },
+   "sheets": [
+    {
+     "file": "part-fire_bolt2.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -62,
+    "y": -13
+   },
+   "moves": [
+    {
+     "x": 7.88,
+     "y": -1.25
+    },
+    {
+     "x": 38.18,
+     "y": -6.07
+    },
+    {
+     "x": 68.48,
+     "y": -10.9
+    },
+    {
+     "x": 98.79,
+     "y": -15.72
+    },
+    {
+     "x": 129.09,
+     "y": -20.54
+    },
+    {
+     "x": 159.39,
+     "y": -25.36
+    },
+    {
+     "x": 189.7,
+     "y": -30.18
+    },
+    {
+     "x": 220,
+     "y": -35
+    }
+   ]
+  },
+  {
+   "name": "part-fire_bolt3",
+   "title": "the fire bolt part, in place",
+   "role": "projectile",
+   "part": "fire_bolt",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 8,
+   "frame": {
+    "w": 85,
+    "h": 28
+   },
+   "sheets": [
+    {
+     "file": "part-fire_bolt3.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -62,
+    "y": -16
+   },
+   "moves": [
+    {
+     "x": 1.28,
+     "y": 0
+    },
+    {
+     "x": 33.24,
+     "y": 0
+    },
+    {
+     "x": 65.2,
+     "y": 0
+    },
+    {
+     "x": 97.16,
+     "y": 0
+    },
+    {
+     "x": 129.12,
+     "y": 0
+    },
+    {
+     "x": 161.08,
+     "y": 0
+    },
+    {
+     "x": 193.04,
+     "y": 0
+    },
+    {
+     "x": 225,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "name": "part-fire_bolt4",
+   "title": "the fire bolt part, in place",
+   "role": "projectile",
+   "part": "fire_bolt",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 5,
+   "frames": 7,
+   "frame": {
+    "w": 87,
+    "h": 24
+   },
+   "sheets": [
+    {
+     "file": "part-fire_bolt4.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -64,
+    "y": -12
+   },
+   "moves": [
+    {
+     "x": 26.45,
+     "y": 4.21
+    },
+    {
+     "x": 58.71,
+     "y": 9.34
+    },
+    {
+     "x": 90.97,
+     "y": 14.47
+    },
+    {
+     "x": 123.23,
+     "y": 19.6
+    },
+    {
+     "x": 155.48,
+     "y": 24.74
+    },
+    {
+     "x": 187.74,
+     "y": 29.87
+    },
+    {
+     "x": 220,
+     "y": 35
+    }
+   ]
+  },
+  {
+   "name": "part-fire_bolt5",
+   "title": "the fire bolt part, in place",
+   "role": "projectile",
+   "part": "fire_bolt",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 5,
+   "frames": 7,
+   "frame": {
+    "w": 78,
+    "h": 24
+   },
+   "sheets": [
+    {
+     "file": "part-fire_bolt5.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -55,
+    "y": -13
+   },
+   "moves": [
+    {
+     "x": 19.09,
+     "y": 6.36
+    },
+    {
+     "x": 50.91,
+     "y": 16.97
+    },
+    {
+     "x": 82.73,
+     "y": 27.58
+    },
+    {
+     "x": 114.55,
+     "y": 38.18
+    },
+    {
+     "x": 146.36,
+     "y": 48.79
+    },
+    {
+     "x": 178.18,
+     "y": 59.39
+    },
+    {
+     "x": 210,
+     "y": 70
+    }
+   ]
+  }
+ ]
+}

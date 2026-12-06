@@ -1,0 +1,119 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Venom - colpo velenoso",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 30,
+ "loop": false,
+ "canvas": {
+  "w": 190,
+  "h": 104
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 30,
+  "y": 92
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 27,
+   "frame": {
+    "w": 122,
+    "h": 62
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 27,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 9,
+    "y": -55
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 30,
+   "frame": {
+    "w": 147,
+    "h": 63
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 30,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -16,
+    "y": -56
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 26,
+   "frame": {
+    "w": 99,
+    "h": 53
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 26,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 25,
+    "y": -51
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 26,
+   "frame": {
+    "w": 122,
+    "h": 62
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 26,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 9,
+    "y": -55
+   }
+  }
+ ]
+}

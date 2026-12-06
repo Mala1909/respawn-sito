@@ -1,0 +1,94 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO The Last Echo - defeat",
+ "fps": 10,
+ "frame_ms": 100,
+ "frames": 32,
+ "loop": false,
+ "canvas": {
+  "w": 232,
+  "h": 212
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 116,
+  "y": 106
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 31,
+   "frame": {
+    "w": 207,
+    "h": 202
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 31,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -103,
+    "y": -101
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 30,
+   "frame": {
+    "w": 207,
+    "h": 169
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 30,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -103,
+    "y": -82
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 27,
+   "frame": {
+    "w": 202,
+    "h": 202
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 27,
+     "columns": 6,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -101,
+    "y": -101
+   }
+  }
+ ]
+}

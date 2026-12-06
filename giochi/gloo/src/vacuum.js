@@ -110,8 +110,10 @@
         if (this.power > 0 && canUse) {
           const m = this.lastMouth;
           this.drawTornado(p.x + m.facing * 8, p.y - 6, m.facing, m.range);
+          this.clipFx(false);
         } else {
           this.power = 0;
+          this.clipFxStop();
           this.tornado.clear();
           this.tornadoBack.clear();
           this.mouthGlow.setAlpha(0);
@@ -204,6 +206,7 @@
 
       // VFX del tornado
       this.drawTornado(mouthX, mouthY, facing, range);
+      this.clipFx(true);
 
       // crystals get sucked in
       this.crystalTick -= dt;
@@ -225,7 +228,41 @@
       if (this.scene.onVacuumCone) this.scene.onVacuumCone(mouthX, mouthY, facing, range);
     }
 
+    /* p00: cono di risucchio PixelLab davanti alla bocca, in loop finché si
+       aspira, girato come Gloo. Il tornado procedurale (più lungo, si piega
+       verso il bersaglio) resta sotto, più tenue. */
+    clipFx(on) {
+      const P = G.PFX;
+      if (!P || !P.ok('p00')) return;
+      const p = this.player;
+      const flip = p.facing < 0;
+      if (on && (!this.clipSprites || this.clipFlip !== flip)) {
+        this.clipFxStop();
+        const s = this.scene;
+        this.clipFlip = flip;
+        this.clipSprites = P.around(s, 'p00', p, { follow: p, flip, loop: true });
+        this.clipSprites.forEach((spr) => {
+          const name = spr.vfx.name;
+          if (name === 'behind') spr.setDepth(G.DEPTH.ENEMY - 1);
+          else spr.setDepth(G.DEPTH.FX);
+          // dopo il primo giro si salta il fotogramma d'apertura (solo il puntino)
+          const loopKey = P.rangeAnim(s, 'p00', name, 2, P.frames('p00', name).length - 1);
+          spr.once('animationrepeat', () => {
+            if (spr.active && loopKey) spr.play({ key: loopKey, repeat: -1 });
+          });
+        });
+      }
+      const a = Math.min(1, this.power * 1.3);
+      (this.clipSprites || []).forEach((spr) => spr.active && spr.setAlpha(a));
+    }
+
+    clipFxStop() {
+      (this.clipSprites || []).forEach((spr) => spr && spr.active && spr.destroy());
+      this.clipSprites = null;
+    }
+
     hide() {
+      this.clipFxStop();
       this.active = false;
       this.power = 0;
       this.restoreStretched(true);
@@ -271,7 +308,8 @@
       // Apertura/chiusura: lunghezza e trasparenza seguono la potenza.
       const pw = this.power;
       const open = 1 - Math.pow(1 - pw, 3);
-      const vis = Math.min(1, pw * 1.4);
+      // con il cono PixelLab (p00) il tornado procedurale fa da sfondo
+      const vis = Math.min(1, pw * 1.4) * (this.clipSprites ? 0.55 : 1);
       g.setAlpha(vis);
       gb.setAlpha(vis);
       const len = Math.max(12, Math.min(range, Math.max(70, dist)) * open);
@@ -552,6 +590,7 @@
     }
 
     destroy() {
+      this.clipFxStop();
       if (this.tornado) this.tornado.destroy();
       if (this.tornadoBack) this.tornadoBack.destroy();
       if (this.mouthGlow) this.mouthGlow.destroy();

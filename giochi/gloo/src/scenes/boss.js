@@ -9,6 +9,108 @@
   const G = window.GLOO;
   const U = G.U;
 
+  /* ---- Effetti PixelLab (motore in src/vfx.js) ----
+     Se un effetto manca si torna agli effetti procedurali di prima. */
+  const FX = {
+    ok(code, clip) {
+      return !!(G.VFX && G.VFX.has(code, clip));
+    },
+    clip(code, clip) {
+      return G.VFX_DATA[code].clips[clip || 'whole'];
+    },
+    play(scene, code, clip, x, y, opts) {
+      return FX.ok(code, clip) ? G.VFX.play(scene, code, clip, x, y, opts) : null;
+    },
+    // Clip centrata in x con il bordo basso appoggiato a terra (gy).
+    atGround(scene, code, clip, x, gy, opts) {
+      if (!FX.ok(code, clip)) return null;
+      const s = (opts && opts.scale) || 1;
+      const h = FX.clip(code, clip).h;
+      return G.VFX.play(scene, code, clip, x, Math.round(gy - (h * s) / 2), Object.assign({ center: true }, opts));
+    },
+    // Come G.VFX.around (parte dietro sotto il bersaglio, davanti sopra), ma
+    // ogni parte parte col suo ritardo nell'effetto, calcolato alla velocità
+    // usata (opts.fps).
+    around(scene, code, target, opts) {
+      opts = opts || {};
+      const fps = opts.fps || (G.VFX_DATA[code] && G.VFX_DATA[code].fps) || 12;
+      const depth = target && target.depth != null ? target.depth : G.DEPTH.PLAYER;
+      const out = [];
+      ['behind', 'front'].forEach((c) => {
+        if (!FX.ok(code, c)) return;
+        out.push(G.VFX.play(scene, code, c, opts.x, opts.y, Object.assign({}, opts, {
+          delay: (opts.delay || 0) + (FX.clip(code, c).st * 1000) / fps,
+          depth: depth + (c === 'behind' ? -0.5 : 0.5)
+        })));
+      });
+      return out.filter(Boolean);
+    },
+    // Solo i fotogrammi da `from` a `to` (compresi) di una clip.
+    range(scene, code, clip, x, y, from, to, opts) {
+      opts = Object.assign({}, opts || {});
+      const delay = opts.delay || 0;
+      delete opts.delay;
+      if (delay > 0) {
+        scene.time.delayedCall(delay, () => FX.range(scene, code, clip, x, y, from, to, opts));
+        return null;
+      }
+      const spr = FX.play(scene, code, clip, x, y, opts);
+      if (!spr) return null;
+      if (from > 0) {
+        spr.play({
+          key: 'vfx:' + code + ':' + clip,
+          startFrame: from,
+          frameRate: opts.fps || G.VFX_DATA[code].fps
+        });
+      }
+      if (to != null) {
+        spr.on('animationupdate', (a, fr) => {
+          if (fr.index - 1 > to && spr.visible) {
+            spr.setVisible(false);
+            scene.time.delayedCall(0, () => spr.destroy());
+          }
+        });
+      }
+      return spr;
+    },
+    // Pezzo "projectile" in loop su un proiettile vero del boss: lo segue,
+    // si gira secondo la velocità e nasconde la vecchia texture.
+    // back = di quanto arretrare la clip perché la testa stia sul proiettile.
+    shot(scene, code, clip, s, opts) {
+      if (!s || !s.active || !FX.ok(code, clip)) return null;
+      opts = opts || {};
+      const spr = G.VFX.play(scene, code, clip, s.x, s.y, {
+        loop: true,
+        center: true,
+        noMoves: true,
+        depth: opts.depth != null ? opts.depth : s.depth,
+        scale: opts.scale || 1
+      });
+      if (!spr) return null;
+      s.setAlpha(0);
+      spr.setOrigin(0.5);
+      const back = opts.back || 0;
+      const upd = () => {
+        if (!spr.active) return;
+        if (!s.active) {
+          spr.destroy();
+          return;
+        }
+        const vx = s.body ? s.body.velocity.x : 0;
+        const vy = s.body ? s.body.velocity.y : 0;
+        const a = Math.atan2(vy, vx);
+        const left = vx < 0;
+        spr.setFlipX(left);
+        spr.setRotation(left ? a - Math.PI : a);
+        spr.setPosition(s.x - Math.cos(a) * back, s.y - Math.sin(a) * back);
+      };
+      scene.events.on('postupdate', upd);
+      spr.once('destroy', () => scene.events && scene.events.off('postupdate', upd));
+      upd();
+      return spr;
+    }
+  };
+
   G.BossScene = class BossScene extends G.WorldScene {
     constructor() {
       super('Boss');
@@ -404,7 +506,17 @@
       G.Audio.sfx('roar');
       this.cameras.main.flash(300, 220, 160, 255);
       this.cameras.main.shake(800, 0.014);
-      this.sparkleBurst(this.boss.x, this.boss.y - 130, 0xc08bff, 40);
+      // PixelLab b1_shield: la cupola esagonale intorno al boss si spacca
+      // (parte dietro sotto il boss, parte davanti sopra).
+      if (FX.ok('b1_shield', 'front')) {
+        FX.around(this, 'b1_shield', this.boss.sprite, {
+          x: this.boss.sprite.x,
+          y: this.boss.sprite.y - 70,
+          scale: 2
+        });
+      } else {
+        this.sparkleBurst(this.boss.x, this.boss.y - 130, 0xc08bff, 40);
+      }
       this.boss.sprite.setTint(0xffb0a0);
       this.boss.aura.setTint(0xff5a1f);
       this.boss.aura.setScale(3.4);
@@ -585,6 +697,8 @@
         });
         if (s) s.setData('seed', true);
       }
+      // sbuffo verde alla bocca (i semi restano quelli veri: si aspirano)
+      FX.play(this, 'b1_seeds', 'smoke_poof', sx, sy, { center: true, scale: 2 });
       G.Audio.sfx('fire');
       this.cameras.main.shake(100, 0.003);
       this.boss.eyeL.setAlpha(0.9);
@@ -615,34 +729,42 @@
       const positions = [p.x - 70, p.x + 70];
       positions.forEach((x, idx) => {
         const wx = G.U.clamp(x, 80, this.worldW - 80);
-        const warn = this.add.image(wx, 575, 'warning');
-        warn.setDepth(G.DEPTH.FX);
-        warn.setScale(1.2);
-        warn.setAlpha(0.7);
-        this.tweens.add({ targets: warn, scale: 1.8, alpha: 0.25, duration: 720 });
+        // PixelLab b1_roots: anello di preavviso a terra (fotogrammi 0-8,
+        // 750 ms) e radici che spuntano al 9, insieme al danno (760 ms).
+        const fx = FX.play(this, 'b1_roots', 'whole', wx, this.bossHomeY, { depth: G.DEPTH.FX });
+        let warn = null;
+        if (!fx) {
+          warn = this.add.image(wx, 575, 'warning');
+          warn.setDepth(G.DEPTH.FX);
+          warn.setScale(1.2);
+          warn.setAlpha(0.7);
+          this.tweens.add({ targets: warn, scale: 1.8, alpha: 0.25, duration: 720 });
+        }
         this.time.delayedCall(760, () => {
-          warn.destroy();
+          if (warn) warn.destroy();
           if (this.bossDead || this.finished) return;
-          const root = this.add.image(wx, 640, 'rootspike');
-          root.setOrigin(0.5, 1);
-          root.setDepth(G.DEPTH.FX);
-          root.setAlpha(0);
-          this.tweens.add({
-            targets: root,
-            y: 603,
-            alpha: 1,
-            duration: 180,
-            ease: 'Quad.easeOut'
-          });
-          this.time.delayedCall(500, () => {
+          const root = fx ? null : this.add.image(wx, 640, 'rootspike');
+          if (root) {
+            root.setOrigin(0.5, 1);
+            root.setDepth(G.DEPTH.FX);
+            root.setAlpha(0);
             this.tweens.add({
               targets: root,
-              y: 650,
-              alpha: 0,
-              duration: 380,
-              onComplete: () => root.destroy()
+              y: 603,
+              alpha: 1,
+              duration: 180,
+              ease: 'Quad.easeOut'
             });
-          });
+            this.time.delayedCall(500, () => {
+              this.tweens.add({
+                targets: root,
+                y: 650,
+                alpha: 0,
+                duration: 380,
+                onComplete: () => root.destroy()
+              });
+            });
+          }
           G.Audio.sfx('pound');
           this.cameras.main.shake(140, 0.005);
           if (this.player && !this.player.dead) {
@@ -661,7 +783,11 @@
       b.sprite.setTint(0xffb066);
       this.cameras.main.shake(180, 0.003);
       G.Audio.sfx('roar');
-      this.ringFX(b.sprite.x, this.bossHomeY - 10, 160, 0xff8a3d, 450);
+      // PixelLab b1_slam: l'anello di carica ("rest", 9 fotogrammi) dura
+      // quanto salto + caduta del boss (530 ms), poi slamImpact.
+      if (!FX.play(this, 'b1_slam', 'rest', b.sprite.x, this.bossHomeY, { scale: 2, fps: 17, depth: G.DEPTH.ENEMY - 0.5 })) {
+        this.ringFX(b.sprite.x, this.bossHomeY - 10, 160, 0xff8a3d, 450);
+      }
 
       this.tweens.add({
         targets: b.sprite,
@@ -696,16 +822,31 @@
       const p = this.player;
       this.cameras.main.shake(420, 0.014);
       G.Audio.sfx('pound');
-      this.ringFX(b.sprite.x, this.bossHomeY - 8, 520, 0xff8a3d, 620);
-      for (let i = 0; i < 7; i++) this.dustPuff(260 + i * 120, this.bossHomeY - 4, 0x8a7a68, 2);
-      this.spawnBurst(b.sprite.x, this.bossHomeY - 6, 'dust', 18, {
-        speed: { min: 60, max: 260 },
-        scale: { start: 1.3, end: 0 },
-        tint: 0x8a7a68,
-        lifespan: 600,
-        blendMode: 'NORMAL',
-        gravityY: -40
-      });
+      if (FX.ok('b1_slam', 'shockwave_ring')) {
+        // pezzi d'impatto di b1_slam, con i ritardi che hanno nell'effetto
+        // (l'impatto dell'effetto è il fotogramma 8)
+        const sx = b.sprite.x;
+        const gy = this.bossHomeY;
+        const st8 = G.VFX.startDelay('b1_slam', 'flash_burst');
+        ['ground_cracks', 'shockwave_ring', 'landing_dust', 'debris_burst', 'flash_burst'].forEach((c, i) => {
+          FX.play(this, 'b1_slam', c, sx, gy, {
+            scale: 2,
+            delay: Math.max(0, G.VFX.startDelay('b1_slam', c) - st8),
+            depth: c === 'ground_cracks' ? G.DEPTH.ENEMY - 0.5 : G.DEPTH.FX + i * 0.01
+          });
+        });
+      } else {
+        this.ringFX(b.sprite.x, this.bossHomeY - 8, 520, 0xff8a3d, 620);
+        for (let i = 0; i < 7; i++) this.dustPuff(260 + i * 120, this.bossHomeY - 4, 0x8a7a68, 2);
+        this.spawnBurst(b.sprite.x, this.bossHomeY - 6, 'dust', 18, {
+          speed: { min: 60, max: 260 },
+          scale: { start: 1.3, end: 0 },
+          tint: 0x8a7a68,
+          lifespan: 600,
+          blendMode: 'NORMAL',
+          gravityY: -40
+        });
+      }
       if (p && !p.dead && p.onGround && p.y > 500 && Math.abs(p.x - b.sprite.x) < 620) {
         p.takeDamage(16, b.sprite.x);
       }
@@ -733,7 +874,7 @@
         if (Math.abs(x - near) > 140) xs.push(x);
       }
 
-      xs.forEach((x) => {
+      xs.forEach((x, idx) => {
         const warn = this.add.image(x, 566, 'warning');
         warn.setDepth(G.DEPTH.FX);
         warn.setScale(1.15);
@@ -754,13 +895,21 @@
             duration: 620,
             ease: 'Quad.easeIn',
             onComplete: () => {
-              this.spawnBurst(x, this.bossHomeY - 4, 'rock', 7, {
-                speed: { min: 40, max: 180 },
-                scale: { start: 0.8, end: 0 },
-                lifespan: 500,
-                blendMode: 'NORMAL',
-                gravityY: 250
-              });
+              // PixelLab b1_rockrain: polvere e detriti dove cade il masso
+              // (una delle tre varianti dell'effetto per ogni masso)
+              const v = ['', '2', '3'][idx % 3];
+              if (FX.ok('b1_rockrain', 'slam_dust' + v)) {
+                FX.atGround(this, 'b1_rockrain', 'slam_dust' + v, x, this.bossHomeY + 6, { scale: 2 });
+                FX.atGround(this, 'b1_rockrain', 'debris_burst' + v, x, this.bossHomeY + 10, { scale: 2 });
+              } else {
+                this.spawnBurst(x, this.bossHomeY - 4, 'rock', 7, {
+                  speed: { min: 40, max: 180 },
+                  scale: { start: 0.8, end: 0 },
+                  lifespan: 500,
+                  blendMode: 'NORMAL',
+                  gravityY: 250
+                });
+              }
               this.cameras.main.shake(160, 0.007);
               G.Audio.sfx('pound');
               if (this.player && !this.player.dead && Math.abs(this.player.x - x) < 58 && this.player.y > 480) {
@@ -914,9 +1063,20 @@
       G.Audio.sfx('roar');
       this.cameras.main.shake(1600, 0.02);
       this.cameras.main.flash(500, 255, 240, 210);
+      // PixelLab b1_defeat: il tronco si spacca tra foglie e schegge.
+      const defeatFx = FX.ok('b1_defeat', 'front');
+      if (defeatFx) {
+        FX.around(this, 'b1_defeat', this.boss.sprite, {
+          x: this.boss.sprite.x,
+          y: this.bossHomeY - 178,
+          scale: 2
+        });
+      }
       for (let i = 0; i < 8; i++) {
         this.time.delayedCall(i * 160, () => {
           if (!this.boss) return;
+          this.cameras.main.shake(200, 0.008);
+          if (defeatFx) return;
           const x = this.boss.x + (Math.random() * 240 - 120);
           const y = this.boss.y - (Math.random() * 200 + 30);
           this.spawnBurst(x, y, 'spark', 18, {
@@ -926,7 +1086,6 @@
             lifespan: 800,
             gravityY: 200
           });
-          this.cameras.main.shake(200, 0.008);
         });
       }
       this.tweens.add({

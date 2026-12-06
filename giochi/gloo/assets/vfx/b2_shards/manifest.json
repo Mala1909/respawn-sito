@@ -1,0 +1,248 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Prism Warden - Shard Volley",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 20,
+ "loop": false,
+ "canvas": {
+  "w": 340,
+  "h": 220
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": -94,
+  "y": 67
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 308,
+    "h": 172
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 123,
+    "y": -32
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 274,
+    "h": 153
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 137,
+    "y": -18
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 308,
+    "h": 172
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 123,
+    "y": -32
+   }
+  },
+  {
+   "name": "part-charge_up",
+   "title": "the charge up part",
+   "role": "cast",
+   "part": "charge_up",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 6,
+   "frame": {
+    "w": 73,
+    "h": 72
+   },
+   "sheets": [
+    {
+     "file": "part-charge_up.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": 358,
+    "y": -32
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "role": "projectile",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 18,
+   "frame": {
+    "w": 278,
+    "h": 154
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 18,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 133,
+    "y": -14
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": -19.9,
+     "y": -1.38
+    },
+    {
+     "x": -47.17,
+     "y": -3.28
+    },
+    {
+     "x": -74.43,
+     "y": -5.17
+    },
+    {
+     "x": -101.69,
+     "y": -7.07
+    },
+    {
+     "x": -128.95,
+     "y": -8.96
+    },
+    {
+     "x": -156.22,
+     "y": -10.86
+    },
+    {
+     "x": -183.48,
+     "y": -12.75
+    },
+    {
+     "x": -210.74,
+     "y": -14.65
+    },
+    {
+     "x": -238.01,
+     "y": -16.54
+    },
+    {
+     "x": -259,
+     "y": -18
+    },
+    {
+     "x": -259,
+     "y": -18
+    }
+   ]
+  },
+  {
+   "name": "part-flash_burst",
+   "title": "the flash burst part",
+   "role": "cast",
+   "part": "flash_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 6,
+   "frames": 2,
+   "frame": {
+    "w": 43,
+    "h": 43
+   },
+   "sheets": [
+    {
+     "file": "part-flash_burst.png",
+     "first_frame": 0,
+     "frames": 2,
+     "columns": 2,
+     "rows": 1
+    }
+   ],
+   "offset": {
+    "x": 372,
+    "y": -20
+   }
+  }
+ ]
+}

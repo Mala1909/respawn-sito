@@ -8,6 +8,115 @@
   const G = window.GLOO;
   const U = G.U;
 
+  // Distanza fra il centro di una clip "proiettile" e la testa
+  // (headX = x della testa rispetto all'ancora dell'effetto).
+  function headBack(code, clip, headX) {
+    const c = G.VFX_DATA && G.VFX_DATA[code] && G.VFX_DATA[code].clips[clip];
+    return c ? Math.round(headX - c.ox - c.w / 2) : 0;
+  }
+
+  /* ---- Effetti PixelLab (motore in src/vfx.js) ----
+     Se un effetto manca si torna agli effetti procedurali di prima. */
+  const FX = {
+    ok(code, clip) {
+      return !!(G.VFX && G.VFX.has(code, clip));
+    },
+    clip(code, clip) {
+      return G.VFX_DATA[code].clips[clip || 'whole'];
+    },
+    play(scene, code, clip, x, y, opts) {
+      return FX.ok(code, clip) ? G.VFX.play(scene, code, clip, x, y, opts) : null;
+    },
+    // Clip centrata in x con il bordo basso appoggiato a terra (gy).
+    atGround(scene, code, clip, x, gy, opts) {
+      if (!FX.ok(code, clip)) return null;
+      const s = (opts && opts.scale) || 1;
+      const h = FX.clip(code, clip).h;
+      return G.VFX.play(scene, code, clip, x, Math.round(gy - (h * s) / 2), Object.assign({ center: true }, opts));
+    },
+    // Come G.VFX.around (parte dietro sotto il bersaglio, davanti sopra), ma
+    // ogni parte parte col suo ritardo nell'effetto, calcolato alla velocità
+    // usata (opts.fps).
+    around(scene, code, target, opts) {
+      opts = opts || {};
+      const fps = opts.fps || (G.VFX_DATA[code] && G.VFX_DATA[code].fps) || 12;
+      const depth = target && target.depth != null ? target.depth : G.DEPTH.PLAYER;
+      const out = [];
+      ['behind', 'front'].forEach((c) => {
+        if (!FX.ok(code, c)) return;
+        out.push(G.VFX.play(scene, code, c, opts.x, opts.y, Object.assign({}, opts, {
+          delay: (opts.delay || 0) + (FX.clip(code, c).st * 1000) / fps,
+          depth: depth + (c === 'behind' ? -0.5 : 0.5)
+        })));
+      });
+      return out.filter(Boolean);
+    },
+    // Solo i fotogrammi da `from` a `to` (compresi) di una clip.
+    range(scene, code, clip, x, y, from, to, opts) {
+      opts = Object.assign({}, opts || {});
+      const delay = opts.delay || 0;
+      delete opts.delay;
+      if (delay > 0) {
+        scene.time.delayedCall(delay, () => FX.range(scene, code, clip, x, y, from, to, opts));
+        return null;
+      }
+      const spr = FX.play(scene, code, clip, x, y, opts);
+      if (!spr) return null;
+      if (from > 0) {
+        spr.play({
+          key: 'vfx:' + code + ':' + clip,
+          startFrame: from,
+          frameRate: opts.fps || G.VFX_DATA[code].fps
+        });
+      }
+      if (to != null) {
+        spr.on('animationupdate', (a, fr) => {
+          if (fr.index - 1 > to && spr.visible) {
+            spr.setVisible(false);
+            scene.time.delayedCall(0, () => spr.destroy());
+          }
+        });
+      }
+      return spr;
+    },
+    // Pezzo "projectile" in loop su un proiettile vero del boss: lo segue,
+    // si gira secondo la velocità e nasconde la vecchia texture.
+    // back = di quanto arretrare la clip perché la testa stia sul proiettile.
+    shot(scene, code, clip, s, opts) {
+      if (!s || !s.active || !FX.ok(code, clip)) return null;
+      opts = opts || {};
+      const spr = G.VFX.play(scene, code, clip, s.x, s.y, {
+        loop: true,
+        center: true,
+        noMoves: true,
+        depth: opts.depth != null ? opts.depth : s.depth,
+        scale: opts.scale || 1
+      });
+      if (!spr) return null;
+      s.setAlpha(0);
+      spr.setOrigin(0.5);
+      const back = opts.back || 0;
+      const upd = () => {
+        if (!spr.active) return;
+        if (!s.active) {
+          spr.destroy();
+          return;
+        }
+        const vx = s.body ? s.body.velocity.x : 0;
+        const vy = s.body ? s.body.velocity.y : 0;
+        const a = Math.atan2(vy, vx);
+        const left = vx < 0;
+        spr.setFlipX(left);
+        spr.setRotation(left ? a - Math.PI : a);
+        spr.setPosition(s.x - Math.cos(a) * back, s.y - Math.sin(a) * back);
+      };
+      scene.events.on('postupdate', upd);
+      spr.once('destroy', () => scene.events && scene.events.off('postupdate', upd));
+      upd();
+      return spr;
+    }
+  };
+
   G.ForgeScene = class ForgeScene extends G.WorldScene {
     constructor() {
       super('Forge');
@@ -323,6 +432,10 @@
         glow.setScale(0.7);
         const rec = { sprite: spr, glow, hp: 55, maxHp: 55, alive: true };
         this.anvils.push(rec);
+        // PixelLab b4_anvil: anello incandescente a terra mentre l'incudine si
+        // accende (solo la parte dietro, fotogrammi 0-15: l'incudine
+        // dell'effetto è più piccola di quella del gioco)
+        FX.range(this, 'b4_anvil', 'behind', x, 600, 0, 15, { scale: 2, depth: G.DEPTH.PROP - 0.5 });
         this.physics.add.overlap(this.playerShots, spr, (a, b) => {
           const proj = a && a.getData && a.getData('kind') ? a : b;
           if (!proj || !proj.active || !rec.alive) return;
@@ -348,8 +461,11 @@
         rec.alive = false;
         rec.sprite.body.enable = false;
         G.Audio.sfx('orb');
-        this.sparkleBurst(rec.sprite.x, rec.sprite.y - 40, 0xff6a3d, 26);
-        this.ringFX(rec.sprite.x, rec.sprite.y - 40, 110, 0xff6a3d, 500);
+        // PixelLab b4_anvil: l'incudine si spacca (dal fotogramma 16)
+        if (!FX.range(this, 'b4_anvil', 'whole', rec.sprite.x, 600, 16, null, { scale: 2, depth: G.DEPTH.FX })) {
+          this.sparkleBurst(rec.sprite.x, rec.sprite.y - 40, 0xff6a3d, 26);
+          this.ringFX(rec.sprite.x, rec.sprite.y - 40, 110, 0xff6a3d, 500);
+        }
         this.tweens.add({
           targets: [rec.sprite, rec.glow],
           alpha: 0,
@@ -405,13 +521,17 @@
       const count = this.phase === 3 ? 5 : 3;
       const sx = this.forge.sprite.x - 30;
       const sy = this.forge.sprite.y - 150;
+      // fire_bolt (centrale), 2 e 4 vicini, 1 e 5 ai lati del ventaglio
+      const bolts = count === 5
+        ? ['fire_bolt', 'fire_bolt2', 'fire_bolt3', 'fire_bolt4', 'fire_bolt5']
+        : ['fire_bolt2', 'fire_bolt3', 'fire_bolt4'];
       for (let i = 0; i < count; i++) {
         const spread = (i - (count - 1) / 2) * 0.12;
         const dx = p.x - sx;
         const dy = p.y - 10 - sy;
         const d = Math.hypot(dx, dy) || 1;
         const speed = 270;
-        this.spawnEnemyProjectile({
+        const ball = this.spawnEnemyProjectile({
           texture: 'fireball',
           x: sx,
           y: sy,
@@ -423,7 +543,12 @@
           spin: 3,
           scale: 1.1
         });
+        // PixelLab b4_firefan: la palla di fuoco con la fiamma al posto della texture
+        FX.shot(this, 'b4_firefan', bolts[i], ball, { back: headBack('b4_firefan', bolts[i], 15) });
       }
+      // carica e vampata alla bocca
+      FX.play(this, 'b4_firefan', 'charge_up', sx, sy, { depth: G.DEPTH.FX + 1, fps: 24 });
+      FX.play(this, 'b4_firefan', 'muzzle_flash', sx, sy, { scale: 2, flip: p.x < sx, depth: G.DEPTH.FX + 1 });
       G.Audio.sfx('fire');
       this.cameras.main.shake(80, 0.003);
     }
@@ -433,16 +558,27 @@
       const p = this.player;
       if (!p || p.dead) return;
       const tx = U.clamp(p.x, 90, this.worldW - 90);
-      const warn = this.add.rectangle(tx, 360, 64, 720, 0xff6a3d, 0.08);
-      warn.setDepth(G.DEPTH.FX - 1);
-      warn.setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: warn, alpha: 0.35, duration: 300, yoyo: true, repeat: 1 });
+      // PixelLab b4_hammer (scala 2): anello di preavviso a terra, poi il
+      // martello cala; l'impatto dell'effetto è il fotogramma 10: a 14 fps
+      // cade a 714 ms, insieme al danno del gioco (700 ms).
+      const hamFx = FX.ok('b4_hammer', 'front');
+      let warn = null;
+      if (hamFx) {
+        FX.around(this, 'b4_hammer', this.player, { x: tx, y: 19 * 32, scale: 2, fps: 14 });
+      } else {
+        warn = this.add.rectangle(tx, 360, 64, 720, 0xff6a3d, 0.08);
+        warn.setDepth(G.DEPTH.FX - 1);
+        warn.setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({ targets: warn, alpha: 0.35, duration: 300, yoyo: true, repeat: 1 });
+      }
       this.time.delayedCall(700, () => {
-        warn.destroy();
+        if (warn) warn.destroy();
         if (this.bossDead || this.finished) return;
         const gy = 19 * 32;
-        this.ringFX(tx, gy, 150, 0xff6a3d, 520);
-        this.sparkleBurst(tx, gy, 0xffb347, 24);
+        if (!hamFx) {
+          this.ringFX(tx, gy, 150, 0xff6a3d, 520);
+          this.sparkleBurst(tx, gy, 0xffb347, 24);
+        }
         this.cameras.main.shake(300, 0.01);
         G.Audio.sfx('pound');
         const q = this.player;
@@ -456,15 +592,25 @@
       if (!this.bossActive || this.bossDead) return;
       const b = this.forge.sprite;
       const gy = 19 * 32;
-      const warn = this.add.rectangle(b.x, gy - 8, this.worldW, 28, 0xff6a3d, 0.18);
-      warn.setDepth(G.DEPTH.FX - 1);
-      warn.setBlendMode(Phaser.BlendModes.ADD);
-      this.tweens.add({ targets: warn, alpha: 0.45, duration: 260, yoyo: true, repeat: 1 });
+      // PixelLab b4_lavawave (scala 2): linea incandescente di preavviso per
+      // 7 fotogrammi (580 ms, il gioco colpisce a 560), poi le onde di lava.
+      const lavaFx = FX.ok('b4_lavawave', 'behind');
+      let warn = null;
+      if (lavaFx) {
+        FX.around(this, 'b4_lavawave', this.player, { x: b.x, y: gy, scale: 2 });
+      } else {
+        warn = this.add.rectangle(b.x, gy - 8, this.worldW, 28, 0xff6a3d, 0.18);
+        warn.setDepth(G.DEPTH.FX - 1);
+        warn.setBlendMode(Phaser.BlendModes.ADD);
+        this.tweens.add({ targets: warn, alpha: 0.45, duration: 260, yoyo: true, repeat: 1 });
+      }
       this.time.delayedCall(560, () => {
-        warn.destroy();
+        if (warn) warn.destroy();
         if (this.bossDead || this.finished) return;
-        this.ringFX(b.x, gy, 320, 0xff6a3d, 520);
-        this.ringFX(b.x, gy, 180, 0xffd166, 420);
+        if (!lavaFx) {
+          this.ringFX(b.x, gy, 320, 0xff6a3d, 520);
+          this.ringFX(b.x, gy, 180, 0xffd166, 420);
+        }
         G.Audio.sfx('pound');
         this.cameras.main.shake(260, 0.009);
         const p = this.player;
@@ -480,16 +626,34 @@
       if (!p || p.dead) return;
       const tx = U.clamp(p.x + (Math.random() * 220 - 110), 80, this.worldW - 80);
       const gy = p.y + 40;
-      const warn = this.add.image(tx, gy, 'warning').setDepth(G.DEPTH.FX).setScale(1.5).setAlpha(0.8);
-      const rock = this.add.image(tx, gy - 300, 'rock').setDepth(G.DEPTH.FX + 1).setScale(1.1).setTint(0xff6a3d);
-      this.tweens.add({ targets: rock, y: gy, duration: 720, ease: 'Quad.easeIn' });
-      this.tweens.add({ targets: warn, alpha: 0.2, duration: 340, yoyo: true, repeat: 1 });
+      // PixelLab b4_meteors (scala 2): mirino sul bersaglio e meteora che
+      // arriva in diagonale. A 16 fps la meteora tocca il bersaglio al suo
+      // fotogramma 11 (687 ms): parte 53 ms dopo, così colpisce a 740 ms
+      // come il danno. I fotogrammi 11+ si disegnano senza spostamenti
+      // (i dati li lasciano spostati di (-60,106)).
+      const metFx = FX.ok('b4_meteors', 'meteor_strike');
+      let warn = null;
+      let rock = null;
+      if (metFx) {
+        FX.play(this, 'b4_meteors', 'lock_on', tx, gy, { scale: 2, depth: G.DEPTH.FX });
+        FX.range(this, 'b4_meteors', 'meteor_strike', tx, gy, 0, 10, { scale: 2, delay: 53, depth: G.DEPTH.FX + 1 });
+        FX.range(this, 'b4_meteors', 'meteor_strike', tx, gy, 11, null, {
+          scale: 2, delay: 740, noMoves: true, depth: G.DEPTH.FX + 1
+        });
+      } else {
+        warn = this.add.image(tx, gy, 'warning').setDepth(G.DEPTH.FX).setScale(1.5).setAlpha(0.8);
+        rock = this.add.image(tx, gy - 300, 'rock').setDepth(G.DEPTH.FX + 1).setScale(1.1).setTint(0xff6a3d);
+        this.tweens.add({ targets: rock, y: gy, duration: 720, ease: 'Quad.easeIn' });
+        this.tweens.add({ targets: warn, alpha: 0.2, duration: 340, yoyo: true, repeat: 1 });
+      }
       this.time.delayedCall(740, () => {
-        warn.destroy();
-        rock.destroy();
+        if (warn) warn.destroy();
+        if (rock) rock.destroy();
         if (this.bossDead || this.finished) return;
-        this.ringFX(tx, gy, 140, 0xff6a3d, 500);
-        this.sparkleBurst(tx, gy, 0xffb347, 20);
+        if (!metFx) {
+          this.ringFX(tx, gy, 140, 0xff6a3d, 500);
+          this.sparkleBurst(tx, gy, 0xffb347, 20);
+        }
         this.cameras.main.shake(220, 0.007);
         G.Audio.sfx('pound');
         const q = this.player;
@@ -677,9 +841,20 @@
       G.Audio.sfx('roar');
       this.cameras.main.shake(1700, 0.02);
       this.cameras.main.flash(520, 255, 200, 160);
+      // PixelLab b4_defeat: esplosione di fuoco e fumo a terra sotto il boss.
+      const defeatFx = FX.ok('b4_defeat', 'front');
+      if (defeatFx) {
+        FX.around(this, 'b4_defeat', this.forge.sprite, {
+          x: this.forge.sprite.x,
+          y: this.forge.homeY,
+          scale: 2
+        });
+      }
       for (let i = 0; i < 12; i++) {
         this.time.delayedCall(i * 130, () => {
           if (!this.forge) return;
+          this.cameras.main.shake(200, 0.008);
+          if (defeatFx) return;
           const x = this.forge.sprite.x + (Math.random() * 280 - 140);
           const y = this.forge.sprite.y - (Math.random() * 240 + 30);
           this.spawnBurst(x, y, 'spark', 20, {
@@ -689,7 +864,6 @@
             lifespan: 850,
             gravityY: 180
           });
-          this.cameras.main.shake(200, 0.008);
         });
       }
       this.tweens.add({

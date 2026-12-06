@@ -1,0 +1,247 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO The Last Echo - radialBurst",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 16,
+ "loop": false,
+ "canvas": {
+  "w": 260,
+  "h": 260
+ },
+ "anchor": {
+  "kind": "origin",
+  "x": 130,
+  "y": 130
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 15,
+   "frame": {
+    "w": 230,
+    "h": 229
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 15,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -115,
+    "y": -114
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 15,
+   "frame": {
+    "w": 224,
+    "h": 224
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 15,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -112,
+    "y": -112
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 15,
+   "frame": {
+    "w": 230,
+    "h": 229
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 15,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -115,
+    "y": -114
+   }
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 11,
+   "frame": {
+    "w": 224,
+    "h": 224
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 11,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -112,
+    "y": -112
+   }
+  },
+  {
+   "name": "part-tails",
+   "title": "the tails part, in place",
+   "role": "projectile",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 6,
+   "frames": 9,
+   "frame": {
+    "w": 224,
+    "h": 224
+   },
+   "sheets": [
+    {
+     "file": "part-tails.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -112,
+    "y": -112
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 20.57,
+     "y": 5.46
+    },
+    {
+     "x": 38.72,
+     "y": 10.27
+    },
+    {
+     "x": 54.44,
+     "y": 14.44
+    },
+    {
+     "x": 67.75,
+     "y": 17.98
+    },
+    {
+     "x": 78.64,
+     "y": 20.86
+    },
+    {
+     "x": 87.11,
+     "y": 23.11
+    },
+    {
+     "x": 93.16,
+     "y": 24.72
+    },
+    {
+     "x": 96.79,
+     "y": 25.68
+    }
+   ]
+  },
+  {
+   "name": "part-orbs",
+   "title": "the orbs part, in place",
+   "role": "projectile",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 6,
+   "frames": 9,
+   "frame": {
+    "w": 229,
+    "h": 229
+   },
+   "sheets": [
+    {
+     "file": "part-orbs.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -115,
+    "y": -114
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 20.57,
+     "y": 5.46
+    },
+    {
+     "x": 38.72,
+     "y": 10.27
+    },
+    {
+     "x": 54.44,
+     "y": 14.44
+    },
+    {
+     "x": 67.75,
+     "y": 17.98
+    },
+    {
+     "x": 78.64,
+     "y": 20.86
+    },
+    {
+     "x": 87.11,
+     "y": 23.11
+    },
+    {
+     "x": 93.16,
+     "y": 24.72
+    },
+    {
+     "x": 96.79,
+     "y": 25.68
+    }
+   ]
+  }
+ ]
+}

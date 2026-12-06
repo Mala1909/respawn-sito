@@ -1,0 +1,119 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Laser - raggio perforante",
+ "fps": 15,
+ "frame_ms": 67,
+ "frames": 32,
+ "loop": false,
+ "canvas": {
+  "w": 320,
+  "h": 108
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 27,
+  "y": 98
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 31,
+   "frame": {
+    "w": 304,
+    "h": 87
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 31,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -24,
+    "y": -79
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 32,
+   "frame": {
+    "w": 304,
+    "h": 87
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 32,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -24,
+    "y": -79
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 8,
+   "frames": 23,
+   "frame": {
+    "w": 228,
+    "h": 13
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 23,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": 15,
+    "y": -46
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 31,
+   "frame": {
+    "w": 304,
+    "h": 87
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 31,
+     "columns": 6,
+     "rows": 6
+    }
+   ],
+   "offset": {
+    "x": -24,
+    "y": -79
+   }
+  }
+ ]
+}

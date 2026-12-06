@@ -241,8 +241,54 @@
         spr.trailEmitter.setDepth(G.DEPTH.FX - 1);
       }
 
+      if (cfg.fx) this.attachProjectileFx(spr, cfg.fx);
+
       this.projectiles.push(spr);
       return spr;
+    }
+
+    /* Effetti PixelLab dei proiettili del giocatore (vedi G.PFX in ability.js).
+       fx = { code, fly, flyOpts, extra: [[code, clip]], impact, hit: [code, clip] }
+       - fly: clip in loop attaccata al proiettile; la texture vecchia diventa
+         invisibile (il proiettile resta vivo: hitbox e collisioni uguali).
+       - impact: clip che parte dove il proiettile muore (colpo o fine vita).
+       - hit: clip sul nemico colpito (proiettili che passano attraverso). */
+    attachProjectileFx(spr, fx) {
+      const P = G.PFX;
+      if (!P || !G.VFX) return;
+      spr.fx = fx;
+      spr.fxFlip = spr.body && spr.body.velocity.x < 0;
+      if (fx.fly && P.ok(fx.code, fx.fly)) {
+        G.VFX.attach(this, fx.code, fx.fly, spr, Object.assign({ depth: G.DEPTH.FX }, fx.flyOpts || {}));
+        spr.setAlpha(0);
+      }
+      (fx.extra || []).forEach((e) => {
+        if (P.ok(e[0], e[1])) G.VFX.attach(this, e[0], e[1], spr, Object.assign({ depth: G.DEPTH.FX + 0.1 }, e[2] || {}));
+      });
+      if (fx.impact) {
+        spr.once('destroy', () => {
+          // niente effetti mentre la scena si chiude o riparte
+          if (this._shuttingDown || !this.sys || this.sys.settings.status !== Phaser.Scenes.RUNNING) return;
+          if (spr.fxNoImpact) return;
+          this.playProjectileImpact(fx, spr.x, spr.y, spr.fxFlip);
+        });
+      }
+    }
+
+    playProjectileImpact(fx, x, y, flip) {
+      const P = G.PFX;
+      if (fx.impact === 'venom') {
+        // p19: si salta il baccello in volo e parte lo schizzo; nella clip
+        // la pozza è ~99 px davanti all'ancora e poggia ~5 px sotto i piedi.
+        const ax = x - (flip ? -1 : 1) * 99;
+        const ay = y + 4;
+        const b = P.play(this, 'p19', 'behind', ax, ay, { flip, depth: G.DEPTH.FX - 0.5 });
+        const f = P.play(this, 'p19', 'front', ax, ay, { flip, depth: G.DEPTH.FX });
+        P.startAt(b, 'p19', 'behind', 10);
+        P.startAt(f, 'p19', 'front', 11);
+        return !!f;
+      }
+      return !!P.play(this, fx.code, fx.impact, x, y, { center: true, flip });
     }
 
     spawnEnemyProjectile(cfg) {
@@ -301,8 +347,10 @@
       // Le cariche del vuoto sono dirette agli scudi: non si fermano sui minion.
       if (kind === 'voidbolt') return;
       const dmg = proj.getData('damage') || 10;
+      // i proiettili con effetto PixelLab hanno già il loro impatto
+      const fx = proj.fx;
       if (kind === 'bomb' || kind === 'mine') {
-        this.explodeBomb(proj.x, proj.y);
+        this.explodeBomb(proj.x, proj.y, kind === 'mine' ? 'p12' : 'p09');
         proj.destroy();
         return;
       }
@@ -317,7 +365,7 @@
       if (kind === 'venom') {
         enemy.poisonTimer = 4;
         enemy.poisonTick = 0;
-        this.burstAt(proj.x, proj.y, 'spark', 8, 0x8dff5e);
+        if (!fx || !G.PFX.ok('p19', 'front')) this.burstAt(proj.x, proj.y, 'spark', 8, 0x8dff5e);
         proj.destroy();
         return;
       }
@@ -326,12 +374,13 @@
         if (hits.has(enemy)) return;
         hits.add(enemy);
         enemy.hit(dmg, proj.x);
-        this.burstAt(enemy.x, enemy.y, 'spark', 6, 0x7dffd8);
+        const shown = fx && fx.hit && G.PFX.play(this, fx.hit[0], fx.hit[1], enemy.x, enemy.y, { center: true, flip: proj.body && proj.body.velocity.x < 0 });
+        if (!shown) this.burstAt(enemy.x, enemy.y, 'spark', 6, 0x7dffd8);
         return;
       }
       if (kind === 'fire') {
         enemy.hit(dmg, proj.x);
-        this.burstAt(proj.x, proj.y, 'spark', 8, 0xffb347);
+        if (!fx || !G.PFX.ok(fx.code, fx.impact)) this.burstAt(proj.x, proj.y, 'spark', 8, 0xffb347);
         proj.destroy();
         return;
       }
@@ -341,10 +390,15 @@
     }
 
     /* ---------------- bomba della forma Blast ---------------- */
-    explodeBomb(x, y) {
-      this.ringFX(x, y, 120, 0xffc45e, 460);
-      this.sparkleBurst(x, y, 0xff8a3d, 20);
-      this.dustPuff(x, y, 0x8a7a68, 5);
+    // code: effetto PixelLab dello scoppio (p09 bomba, p12 mina)
+    explodeBomb(x, y, code) {
+      code = code || 'p09';
+      const fx = G.PFX && G.PFX.play(this, code, 'cartoon_boom', x, y, { center: true, dy: -8 });
+      if (!fx) {
+        this.ringFX(x, y, 120, 0xffc45e, 460);
+        this.sparkleBurst(x, y, 0xff8a3d, 20);
+        this.dustPuff(x, y, 0x8a7a68, 5);
+      }
       this.cameras.main.shake(180, 0.006);
       G.Audio.sfx('pound');
       for (const e of this.enemies || []) {
@@ -655,9 +709,12 @@
       this.glowFlash(x, y, color, Math.min(2.2, radius / 60), Math.round(d * 0.55));
     }
 
-    sparkBurst(x, y, radius, damage) {
-      this.ringFX(x, y, radius, 0xffd75e, 380);
-      this.sparkleBurst(x, y, 0xffd75e, 18);
+    // noFx: l'effetto lo disegna già una clip PixelLab (resta solo il danno)
+    sparkBurst(x, y, radius, damage, noFx) {
+      if (!noFx) {
+        this.ringFX(x, y, radius, 0xffd75e, 380);
+        this.sparkleBurst(x, y, 0xffd75e, 18);
+      }
       if (damage > 0 && this.enemies) {
         for (const e of this.enemies) {
           if (!e || !e.active || e.dead) continue;
@@ -667,9 +724,11 @@
       if (this.onSparkBurst) this.onSparkBurst(x, y, radius);
     }
 
-    shockwave(x, y, radius, damage) {
-      this.ringFX(x, y, radius, 0xffb066, 430);
-      this.dustPuff(x, y, 0x8a7a68, 7);
+    shockwave(x, y, radius, damage, noFx) {
+      if (!noFx) {
+        this.ringFX(x, y, radius, 0xffb066, 430);
+        this.dustPuff(x, y, 0x8a7a68, 7);
+      }
       if (damage > 0 && this.enemies) {
         for (const e of this.enemies) {
           if (!e || !e.active || e.dead) continue;

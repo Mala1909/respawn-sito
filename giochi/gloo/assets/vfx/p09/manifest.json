@@ -1,0 +1,254 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "GLOO Blast - bomba lanciata",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 16,
+ "loop": false,
+ "canvas": {
+  "w": 170,
+  "h": 90
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 21,
+  "y": 77
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 14,
+   "frame": {
+    "w": 149,
+    "h": 84
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -3,
+    "y": -74
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 16,
+   "frame": {
+    "w": 164,
+    "h": 84
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 16,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -18,
+    "y": -74
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 13,
+   "frame": {
+    "w": 135,
+    "h": 78
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": 11,
+    "y": -68
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 7,
+   "frame": {
+    "w": 123,
+    "h": 59
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -3,
+    "y": -74
+   }
+  },
+  {
+   "name": "part-projectile",
+   "title": "the projectile part, in place",
+   "role": "projectile",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 1,
+   "frames": 7,
+   "frame": {
+    "w": 18,
+    "h": 18
+   },
+   "sheets": [
+    {
+     "file": "part-projectile.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -9,
+    "y": -39
+   },
+   "moves": [
+    {
+     "x": 4.44,
+     "y": -5.41
+    },
+    {
+     "x": 22.22,
+     "y": -24.15
+    },
+    {
+     "x": 40,
+     "y": -34.67
+    },
+    {
+     "x": 57.78,
+     "y": -36.96
+    },
+    {
+     "x": 75.56,
+     "y": -30.81
+    },
+    {
+     "x": 93.33,
+     "y": -15.56
+    },
+    {
+     "x": 111.11,
+     "y": 7.93
+    }
+   ]
+  },
+  {
+   "name": "part-rest",
+   "title": "the layers in no part",
+   "role": "projectile",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 2,
+   "frames": 6,
+   "frame": {
+    "w": 13,
+    "h": 14
+   },
+   "sheets": [
+    {
+     "file": "part-rest.png",
+     "first_frame": 0,
+     "frames": 6,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -6,
+    "y": -37
+   },
+   "moves": [
+    {
+     "x": 22.22,
+     "y": -24.15
+    },
+    {
+     "x": 40,
+     "y": -34.67
+    },
+    {
+     "x": 57.78,
+     "y": -36.96
+    },
+    {
+     "x": 75.56,
+     "y": -30.81
+    },
+    {
+     "x": 93.33,
+     "y": -15.56
+    },
+    {
+     "x": 111.11,
+     "y": 7.93
+    }
+   ]
+  },
+  {
+   "name": "part-cartoon_boom",
+   "title": "the cartoon boom part",
+   "role": "impact",
+   "part": "cartoon_boom",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 8,
+   "frames": 7,
+   "frame": {
+    "w": 54,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "part-cartoon_boom.png",
+     "first_frame": 0,
+     "frames": 7,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": 92,
+    "y": -42
+   }
+  }
+ ]
+}

@@ -9,6 +9,13 @@
       super('Boot');
     }
 
+    // Sprite del personaggio (una per forma) ed effetti fatti con PixelLab.
+    preload() {
+      this.load.on('loaderror', (f) => console.warn('GLOO: risorsa mancante', f && f.src));
+      (G.FORM_ORDER || []).forEach((k) => this.load.image('pl_' + k, 'assets/gloo/' + k + '.png'));
+      if (G.VFX) G.VFX.preload(this);
+    }
+
     create() {
       this.cameras.main.setBackgroundColor('#080513');
       const title = this.add.text(G.CX, 330, 'GLOO', {
