@@ -369,7 +369,8 @@ footer small a{text-decoration:underline}
       <input type="password" id="pw-in" autocomplete="off" inputmode="numeric" aria-label="Password" placeholder="Password">
       <p class="errore" id="pw-err" role="alert"></p>
       <div class="bottoni">
-        <button class="btn pieno" id="pw-ok" value="ok">Scarica ↓</button>
+        <button class="btn pieno" id="pw-ok" value="pc">PC Windows ↓</button>
+        <button class="btn pieno" id="pw-and" value="android" hidden>Android ↓</button>
         <button class="btn vuoto" value="annulla" formnovalidate>Annulla</button>
       </div>
     </form>
@@ -417,6 +418,7 @@ footer small a{text-decoration:underline}
    clip: video di partita mostrato nel portale (cartella anteprime/), oppure null
    anteprima: link alla versione giocabile (attraversando il portale si va lì), oppure null
    scarica: link allo zip da scaricare (chiede la password, vedi SCARICA_PW_SHA256), oppure assente
+   scarica_android: link all'APK per telefoni Android (stessa password; nel dialogo compare il tasto "Android"), oppure assente
    ===================================================================== */
 /* Solo i primi MAX_PORTALI giochi hanno un portale nella sala; tutti gli altri si trovano
    nel Nexus al centro della piazza, che porta all'elenco completo qui sotto. */
@@ -431,15 +433,26 @@ async function sha256hex(t){
 }
 function chiediScarica(m){
   const dlg = document.getElementById("pw-dlg"), inp = document.getElementById("pw-in"), err = document.getElementById("pw-err");
+  const bPc = document.getElementById("pw-ok"), bAnd = document.getElementById("pw-and");
+  const conAndroid = !!m.scarica_android;
+  // su un telefono Android il tasto evidenziato e' "Android", altrove "PC Windows"
+  const suAndroid = conAndroid && /Android/i.test(navigator.userAgent);
+  bAnd.hidden = !conAndroid;
+  bPc.className = "btn " + (suAndroid ? "vuoto" : "pieno");
+  bAnd.className = "btn " + (suAndroid ? "pieno" : "vuoto");
+  if (suAndroid) bPc.before(bAnd); else bAnd.before(bPc);
   dlg.style.setProperty("--c", m.colore);
-  document.getElementById("pw-nome").textContent = m.nome + " per PC";
-  document.getElementById("pw-testo").textContent = "Inserisci la password per scaricare la versione di prova per Windows.";
+  document.getElementById("pw-nome").textContent = m.nome + (conAndroid ? " per PC e Android" : " per PC");
+  document.getElementById("pw-testo").textContent = conAndroid
+    ? "Inserisci la password e scegli la versione di prova: PC Windows (zip) o telefono Android (APK, da installare permettendo le app da fonti sconosciute)."
+    : "Inserisci la password per scaricare la versione di prova per Windows.";
   inp.value = ""; err.textContent = "";
   dlg.showModal(); inp.focus();
   document.getElementById("pw-form").onsubmit = async e => {
     if (e.submitter && e.submitter.value === "annulla") return;
     e.preventDefault();
-    if (await sha256hex(inp.value.trim()) === SCARICA_PW_SHA256){ dlg.close(); location.href = m.scarica; }
+    const link = (e.submitter && e.submitter.value === "android" && m.scarica_android) ? m.scarica_android : m.scarica;
+    if (await sha256hex(inp.value.trim()) === SCARICA_PW_SHA256){ dlg.close(); location.href = link; }
     else { err.textContent = "Password sbagliata."; inp.select(); }
   };
 }
@@ -471,11 +484,12 @@ const MONDI = [
     prossimo:"Nuovi mondi sulla mappa galattica.",
     etichette:["pixel art","cambia forma","4 boss"], anteprima:"giochi/gloo/" },
   { id:"nighttouge", nome:"NightTouge", colore:"#ff3d8b", fase:2, clip:"anteprime/nighttouge.mp4",
-    genere:"Drift · guida 3D in montagna", motore:"Godot 4", piattaforme:["PC"],
+    genere:"Drift · guida 3D in montagna", motore:"Godot 4", piattaforme:["PC","Android"],
     desc:"Derapate sul Passo dei Cedri, una strada di montagna giapponese tra paesi, cedri e luci della sera. Garage, nitro, giorno e notte; auto e mappe nuove si aggiungono con le mod.",
     prossimo:"Nuove auto e nuovi passi di montagna.",
     etichette:["drift","giorno e notte","controller"], anteprima:null,
-    scarica:"https://github.com/Mala1909/respawn-sito/releases/download/nighttouge-v0.1/NightTouge-Windows.zip" },
+    scarica:"https://github.com/Mala1909/respawn-sito/releases/download/nighttouge-v0.1/NightTouge-Windows.zip",
+    scarica_android:"https://github.com/Mala1909/respawn-sito/releases/download/nighttouge-v0.1/NightTouge-Android.apk" },
   { id:"prossimo", nome:"Prossimo mondo", colore:"#9a8cff", fase:0, clip:null,
     genere:"Ancora da immaginare", motore:"—", piattaforme:[],
     desc:"Questo portale è ancora spento. Il prossimo gioco nascerà qui.",
@@ -531,7 +545,7 @@ const DIARIO = [
           ${m.anteprima
             ? `<a class="gioca" href="${m.anteprima}" aria-label="Gioca a ${m.nome}">Gioca <span aria-hidden="true">↗</span></a>`
             : m.scarica
-              ? `<button type="button" class="gioca scarica" aria-label="Scarica ${m.nome} per PC">Scarica per PC <span aria-hidden="true">↓</span></button>`
+              ? `<button type="button" class="gioca scarica" aria-label="Scarica ${m.nome} per ${m.scarica_android ? "PC o Android" : "PC"}">${m.scarica_android ? "Scarica" : "Scarica per PC"} <span aria-hidden="true">↓</span></button>`
               : `<span class="cantiere-tag mono">In costruzione</span>`}
           <button type="button" class="apri">${i < MAX_PORTALI ? "Vai al portale" : "Vai al Nexus"} <span aria-hidden="true">→</span></button>
         </div>
@@ -1333,10 +1347,12 @@ function mostraDentro(i){
       if (n <= 0){ clearInterval(timerVai); try { sessionStorage.setItem("respawn-portale", i); } catch {} location.href = m.anteprima; }
     }, 1000);
   } else if (m.scarica){
-    eVai.hidden = false; eVai.removeAttribute("href"); eVai.textContent = "Scarica per PC ↓";
+    eVai.hidden = false; eVai.removeAttribute("href"); eVai.textContent = m.scarica_android ? "Scarica (PC o Android) ↓" : "Scarica per PC ↓";
     eVai.onclick = e => { e.preventDefault(); chiediScarica(m); };
     eTorna.textContent = "Torna nella sala";
-    document.getElementById("e-testo").textContent = `${m.desc} Si gioca su PC Windows: scarica la versione di prova (serve la password).`;
+    document.getElementById("e-testo").textContent = m.scarica_android
+      ? `${m.desc} Si gioca su PC Windows e su telefono Android: scarica la versione di prova (serve la password).`
+      : `${m.desc} Si gioca su PC Windows: scarica la versione di prova (serve la password).`;
     arrivo.textContent = `In arrivo: ${m.prossimo}`;
   } else {
     eVai.hidden = true;
@@ -1404,7 +1420,7 @@ function mostraCarta(i){
   document.getElementById("c-nome").textContent = m.nome;
   document.getElementById("c-gen").textContent = m.genere + (m.nomeNota ? ` · ${m.nomeNota}` : "");
   document.getElementById("c-desc").textContent = m.desc;
-  document.getElementById("c-azione").textContent = m.anteprima ? "Attraversa il portale per giocare l'anteprima" : m.scarica ? "Attraversa il portale per scaricarlo su PC" : "Attraversa il portale · in costruzione";
+  document.getElementById("c-azione").textContent = m.anteprima ? "Attraversa il portale per giocare l'anteprima" : m.scarica ? (m.scarica_android ? "Attraversa il portale per scaricarlo su PC o Android" : "Attraversa il portale per scaricarlo su PC") : "Attraversa il portale · in costruzione";
   cartaEl.classList.add("on");
   document.documentElement.style.setProperty("--acc", m.colore);
 }
